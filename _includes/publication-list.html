@@ -1,0 +1,31 @@
+{% comment %}
+  Renders publications from _data/publications.yml.
+  Usage (from a page): include publication-list.html with an optional type parameter.
+  type: "paper" (default; entries without a type) or "other".
+{% endcomment %}
+{% assign wanted = include.type | default: "paper" %}
+{% assign me = site.author.name %}
+<ol class="pub-list">
+{% for pub in site.data.publications %}
+  {% assign t = pub.type | default: "paper" %}
+  {% if t == wanted %}
+  <li class="pub">
+    <span class="pub__title">{{ pub.title }}</span>
+    {% if pub.award %}<span class="pub__award">{{ pub.award }}</span>{% endif %}
+    <br>
+    <span class="pub__authors">
+      {% for a in pub.authors %}{% if a == me %}<strong>{{ a }}</strong>{% else %}{{ a }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}
+    </span>
+    {% if pub.venue %}<br><span class="pub__venue">{{ pub.venue }}</span>{% endif %}
+    {% if pub.links %}
+    <span class="pub__links">
+      {% for l in pub.links %}
+        {% assign first = l.url | slice: 0 %}
+        <a href="{% if first == '/' %}{{ site.baseurl }}{% endif %}{{ l.url }}">{{ l.name }}</a>
+      {% endfor %}
+    </span>
+    {% endif %}
+  </li>
+  {% endif %}
+{% endfor %}
+</ol>

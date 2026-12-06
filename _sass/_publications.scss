@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Publication list (see _includes/publication-list.html)
+   ========================================================================== */
+
+.pub-list {
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.pub {
+  margin-bottom: 1.1em;
+  line-height: 1.5;
+}
+
+.pub__title {
+  font-weight: bold;
+}
+
+.pub__award {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0 0.5em;
+  font-size: $type-size-6;
+  font-weight: bold;
+  color: #fff;
+  background-color: orangered;
+  border-radius: $border-radius;
+  vertical-align: middle;
+}
+
+.pub__authors {
+  font-size: 0.9em;
+}
+
+.pub__venue {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+.pub__links a {
+  display: inline-block;
+  margin: 0.25em 0.3em 0 0;
+  padding: 0 0.5em;
+  font-size: $type-size-6;
+  text-decoration: none;
+  border: 1px solid $link-color;
+  border-radius: $border-radius;
+
+  &:hover {
+    color: #fff;
+    background-color: $link-color;
+  }
+}
