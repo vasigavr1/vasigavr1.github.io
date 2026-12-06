@@ -3,12 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vasilis Gavrielatos</title>
+<title>Vasilis Gavrielatos | C++ Performance Engineer, Database Internals</title>
+<link rel="canonical" href="https://vasigavr1.github.io/">
 <meta name="description" content="Vasilis Gavrielatos, PhD: Senior C++ performance engineer working on database internals and distributed systems at Huawei Research UK.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://vasigavr1.github.io/">
 <meta property="og:title" content="Vasilis Gavrielatos">
 <meta property="og:description" content="Senior C++ Performance Engineer | Database Internals | Distributed Systems">
 <meta property="og:image" content="https://vasigavr1.github.io/images/profile.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="images/profile.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Vasilis Gavrielatos",
+  "url": "https://vasigavr1.github.io/",
+  "image": "https://vasigavr1.github.io/images/profile.jpg",
+  "jobTitle": "Senior Engineer",
+  "worksFor": { "@type": "Organization", "name": "Huawei Research UK" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Edinburgh" },
+    { "@type": "CollegeOrUniversity", "name": "Democritus University of Thrace" }
+  ],
+  "knowsAbout": ["C++", "Performance engineering", "Database internals", "Distributed systems", "RDMA", "Computer architecture"],
+  "sameAs": [
+    "https://github.com/vasigavr1",
+    "https://scholar.google.com/citations?user=4J3OpKsAAAAJ",
+    "https://www.linkedin.com/in/vasigavr1"
+  ]
+}
+</script>
 <meta name="color-scheme" content="light dark">
 <script>
   // Apply the saved theme before first paint to avoid a flash.
@@ -28,9 +53,10 @@
     --rule: #e4e6e9;
     --accent: #1d5fae;
     --accent-soft: rgba(29, 95, 174, .09);
-    --award: #c2410c;
-    --award-soft: rgba(194, 65, 12, .08);
+    --award: #b03a0a;
+    --award-soft: rgba(176, 58, 10, .08);
     --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+    color-scheme: light;
   }
   :root[data-theme="dark"] {
     --bg: #131518;
@@ -43,6 +69,7 @@
     --award: #fb923c;
     --award-soft: rgba(251, 146, 60, .12);
     --shadow: none;
+    color-scheme: dark;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -56,6 +83,7 @@
       --award: #fb923c;
       --award-soft: rgba(251, 146, 60, .12);
       --shadow: none;
+      color-scheme: dark;
     }
   }
 
@@ -77,6 +105,7 @@
   /* ---------- top bar ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
     background: color-mix(in srgb, var(--bg) 85%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
@@ -233,6 +262,14 @@
     .skills { grid-template-columns: 1fr; gap: .2rem; }
     .skills dd { margin-bottom: .6rem; }
   }
+  @media print {
+    .topbar, .toolbar, .theme-toggle { display: none !important; }
+    .panel[hidden], .js .panel[hidden] { display: block !important; }
+    body { font-size: 11pt; background: #fff; color: #000; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .pubs li { break-inside: avoid; }
+    a { color: inherit; }
+  }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -243,10 +280,10 @@
 <div class="topbar">
   <div class="wrap">
     <a class="brand" href="#about">Vasilis Gavrielatos</a>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <a href="#about" role="tab" id="tab-about" aria-controls="panel-about">About</a>
-      <a href="#publications" role="tab" id="tab-publications" aria-controls="panel-publications">Publications</a>
-      <a href="#code" role="tab" id="tab-code" aria-controls="panel-code">Code</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#about" id="tab-about" data-panel="panel-about">About</a>
+      <a href="#publications" id="tab-publications" data-panel="panel-publications">Publications</a>
+      <a href="#code" id="tab-code" data-panel="panel-code">Code</a>
     </nav>
     <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -258,21 +295,22 @@
 <main class="wrap">
 
 <header class="profile">
-  <img src="images/profile.jpg" alt="Photo of Vasilis Gavrielatos">
+  <img src="images/profile.jpg" alt="Photo of Vasilis Gavrielatos" width="136" height="136" fetchpriority="high">
   <div>
     <h1>Vasilis Gavrielatos</h1>
     <p class="tagline">Senior C++ Performance Engineer &middot; Database Internals &middot; Distributed Systems</p>
     <p class="role">Senior Engineer, Huawei Research UK (Database Lab) &middot; Remote, Greece</p>
     <ul class="contact">
-      <li><a href="mailto:vasigavr1@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a></li>
+      <li><a href="mailto:vasigavr1@gmail.com" title="vasigavr1@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a></li>
       <li><a href="https://scholar.google.com/citations?user=4J3OpKsAAAAJ&amp;hl=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.6V16c0 1.7 3 4 6.8 4s6.8-2.3 6.8-4v-3.4L12 16.3l-6.8-3.7z"/></svg>Google Scholar</a></li>
       <li><a href="https://github.com/vasigavr1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/vasigavr1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6zM8 19H5V9.5h3V19zM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5zM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19z"/></svg>LinkedIn</a></li>
     </ul>
   </div>
 </header>
 
 <!-- ================= ABOUT ================= -->
-<section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+<section class="panel" id="panel-about">
   <h2>About</h2>
   <p class="lead">I am a performance engineer working on the internals of databases and distributed systems. My work spans the whole stack: from CPU caches, NUMA and the C++ memory model, up to RDMA networking, replication and distributed transactions.</p>
   <p>At Huawei Research, I optimize the vectorized execution engine of GaussDB, a production C++ analytical database. Before joining Huawei, I did a PhD and a postdoc at the University of Edinburgh, where I built RDMA-based replication protocols and key-value stores.</p>
@@ -298,8 +336,8 @@
       <span class="where"><a href="files/dlht.pdf">DLHT</a> &middot; HPDC 2024</span>
     </div>
     <div class="metric card">
-      <span class="num">10s of M</span>
-      <span class="what">Replicated writes/sec</span>
+      <span class="num">10M+</span>
+      <span class="what">Replicated writes per second</span>
       <span class="how">High-throughput RDMA library and replication protocols (Paxos, Raft).</span>
       <span class="where"><a href="https://github.com/vasigavr1/Odyssey">Odyssey</a> &middot; EuroSys 2021</span>
     </div>
@@ -322,9 +360,8 @@
       <span class="when">2021 &ndash; present</span>
       <span class="what">Senior Engineer <span class="org">&middot; Huawei Research UK, Database Lab (remote)</span></span>
       <ul>
-        <li>4&times; end-to-end speedup in a production C++ analytical database</li>
-        <li>Distributed transactions at hundreds of millions of TPS (VLDB '25)</li>
-        <li>Hashtable sustaining billions of ops/sec (HPDC '24)</li>
+        <li>Performance engineering of GaussDB's vectorized execution engine, across all layers of the system</li>
+        <li>Research on RDMA-based distributed transactions and in-memory data structures (VLDB '25, EDBT '25, HPDC '24)</li>
       </ul>
     </li>
     <li>
@@ -350,7 +387,7 @@
 </section>
 
 <!-- ================= PUBLICATIONS ================= -->
-<section class="panel" id="panel-publications" role="tabpanel" aria-labelledby="tab-publications">
+<section class="panel" id="panel-publications">
   <h2>Publications</h2>
 
   <div class="toolbar" role="group" aria-label="Filter publications">
@@ -480,7 +517,7 @@
 </section>
 
 <!-- ================= CODE ================= -->
-<section class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+<section class="panel" id="panel-code">
   <h2>Open-source systems</h2>
   <div class="repos">
     <a class="repo card" href="https://github.com/vasigavr1/Odyssey">
@@ -502,6 +539,16 @@
       <strong>ccKVS</strong>
       <span>Scale-out ccNUMA key-value store that exploits skew with strongly consistent caching.</span>
       <small>EuroSys '18 &rarr;</small>
+    </a>
+    <a class="repo card" href="https://github.com/vasigavr1/seqlocks">
+      <strong>seqlocks</strong>
+      <span>Sequence locks for lock-free reads in C, built on atomics.</span>
+      <small>C &rarr;</small>
+    </a>
+    <a class="repo card" href="https://github.com/vasigavr1/sandino">
+      <strong>Sandino</strong>
+      <span>RTL implementation in VHDL of a fully bypassed 5-stage pipelined processor.</span>
+      <small>VHDL &rarr;</small>
     </a>
   </div>
   <p>More on <a href="https://github.com/vasigavr1">GitHub</a>.</p>
@@ -527,8 +574,16 @@
   });
 
   /* ---- tabs (hash-based, so links and back/forward work) ---- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs a'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.dataset.panel); });
+  // ARIA tab roles only make sense once the script is switching panels.
+  document.querySelector('.tabs').setAttribute('role', 'tablist');
+  tabs.forEach(function (t, i) {
+    t.setAttribute('role', 'tab');
+    t.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('role', 'tabpanel');
+    panels[i].setAttribute('aria-labelledby', t.id);
+  });
 
   function show(id, focusTab) {
     id = 'panel-' + id;
@@ -555,11 +610,12 @@
   window.addEventListener('popstate', function () { show(location.hash.slice(1)); });
   tabs.forEach(function (t, i) {
     t.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!d) return;
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1
+            : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (j === null) return;
       e.preventDefault();
-      var next = tabs[(i + d + tabs.length) % tabs.length];
-      go(next.getAttribute('aria-controls').replace('panel-', ''));
+      var next = tabs[(j + tabs.length) % tabs.length];
+      go(next.dataset.panel.replace('panel-', ''));
       next.focus();
     });
   });

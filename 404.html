@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Vasilis Gavrielatos</title>
+<meta name="robots" content="noindex">
+<script>
+  // Old URLs from the previous site: send them to the matching tab.
+  var p = location.pathname.toLowerCase();
+  var tab = /publication/.test(p) ? '#publications' : /talk|portfolio|code/.test(p) ? '#code' : '';
+  location.replace('/' + tab);
+</script>
+<style>
+  body { font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1.5rem; }
+</style>
+</head>
+<body>
+<p>This page has moved. Go to <a href="/">vasigavr1.github.io</a>.</p>
+</body>
+</html>
