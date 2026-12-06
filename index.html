@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vasilis Gavrielatos</title>
-<meta name="description" content="Vasilis Gavrielatos, Senior Researcher in the Database team of Huawei Research UK. Databases, computer architecture, distributed systems.">
+<meta name="description" content="Vasilis Gavrielatos, PhD: Senior C++ performance engineer working on database internals and distributed systems at Huawei Research UK.">
 <meta property="og:title" content="Vasilis Gavrielatos">
-<meta property="og:description" content="Senior Researcher, Huawei Research UK">
+<meta property="og:description" content="Senior C++ Performance Engineer | Database Internals | Distributed Systems">
 <meta property="og:image" content="https://vasigavr1.github.io/images/profile.jpg">
 <link rel="icon" href="images/profile.jpg">
 <meta name="color-scheme" content="light dark">
@@ -142,9 +142,40 @@
     background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
     box-shadow: var(--shadow); padding: 1.1rem 1.25rem;
   }
-  .highlights { list-style: none; margin: 0; display: grid; gap: .75rem; }
-  .highlights li { display: flex; gap: .75rem; align-items: baseline; }
-  .highlights .award { flex: none; margin: 0; }
+  .tagline { margin: 0 0 .1rem; font-weight: 550; }
+
+  /* impact */
+  .impact { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .metric { display: flex; flex-direction: column; }
+  .metric .num { font-size: 1.9rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--accent); }
+  .metric .what { font-weight: 600; margin-top: .45rem; }
+  .metric .how { font-size: .88rem; color: var(--muted); margin-top: .2rem; flex: 1; }
+  .metric .where { font-size: .78rem; color: var(--muted); margin-top: .7rem; }
+  .metric .where a { font-weight: 600; }
+
+  /* expertise */
+  .skills { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1.25rem; margin: 0; }
+  .skills dt { font-weight: 600; font-size: .92rem; }
+  .skills dd { margin: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .tag {
+    font-size: .8rem; line-height: 1.8; padding: 0 .6rem;
+    background: var(--accent-soft); color: var(--fg); border-radius: 6px;
+  }
+
+  /* timeline */
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 2px solid var(--rule); }
+  .timeline > li { position: relative; padding-bottom: 1.5rem; }
+  .timeline > li:last-child { padding-bottom: 0; }
+  .timeline > li::before {
+    content: ""; position: absolute; left: calc(-1.25rem - 6px); top: .45rem;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent);
+  }
+  .timeline .when { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .timeline .what { font-weight: 600; display: block; }
+  .timeline .org { color: var(--muted); }
+  .timeline ul { margin: .35rem 0 0; padding-left: 1.1rem; font-size: .92rem; }
+  .timeline ul li { margin: .15rem 0; }
 
   /* ---------- publications ---------- */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0 .5rem; }
@@ -198,6 +229,9 @@
     .tabs a { padding: 0 .55rem; }
     .profile { flex-direction: column; align-items: flex-start; gap: 1.1rem; padding-top: 2rem; }
     .profile img { width: 104px; height: 104px; }
+    .impact { grid-template-columns: 1fr; }
+    .skills { grid-template-columns: 1fr; gap: .2rem; }
+    .skills dd { margin-bottom: .6rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -227,7 +261,8 @@
   <img src="images/profile.jpg" alt="Photo of Vasilis Gavrielatos">
   <div>
     <h1>Vasilis Gavrielatos</h1>
-    <p class="role">Senior Researcher, Database team, Huawei Research UK &middot; Edinburgh</p>
+    <p class="tagline">Senior C++ Performance Engineer &middot; Database Internals &middot; Distributed Systems</p>
+    <p class="role">Senior Engineer, Huawei Research UK (Database Lab) &middot; Remote, Greece</p>
     <ul class="contact">
       <li><a href="mailto:vasigavr1@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a></li>
       <li><a href="https://scholar.google.com/citations?user=4J3OpKsAAAAJ&amp;hl=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.6V16c0 1.7 3 4 6.8 4s6.8-2.3 6.8-4v-3.4L12 16.3l-6.8-3.7z"/></svg>Google Scholar</a></li>
@@ -239,19 +274,79 @@
 <!-- ================= ABOUT ================= -->
 <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
   <h2>About</h2>
-  <p class="lead">My expertise spans databases, computer architecture, C/C++ and multi-threaded programming.</p>
-  <p>Since 2023, I have been optimizing the vectorized execution engine of GaussDB, which is now the fastest engine of all those we have measured (TPC-H).
-  Before that, I built <a href="files/dlht.pdf">DLHT</a> (the world's fastest hashtable), <a href="files/Dandelion.pdf">Dandelion</a> (the world's fastest distributed transactions) and <a href="https://github.com/vasigavr1/Odyssey">Odyssey</a> (the world's fastest RDMA library).</p>
+  <p class="lead">I make systems software fast. I work across the stack, from CPU caches, NUMA and the C++ memory model up to RDMA networking, replication and distributed transactions.</p>
+  <p>At Huawei Research I optimize the vectorized execution engine of a production C++ analytical database (GaussDB). Before that, I did my PhD and a postdoc at the University of Edinburgh, building RDMA-based replication protocols and key-value stores.</p>
 
-  <h2>Highlights</h2>
-  <ul class="highlights card">
-    <li><span class="award">Top Picks</span><span><b>HeteroGen</b> (HPCA '22) selected for IEEE Micro Top Picks</span></li>
-    <li><span class="award">Honourable Mention</span><span><b>Hermes</b> (ASPLOS '20): IEEE Micro Top Picks Honourable Mention</span></li>
-    <li><span class="award">Nominee</span><span><b>Kite</b> (PPoPP '20): Best Paper Nominee</span></li>
-  </ul>
+  <h2>Selected impact</h2>
+  <div class="impact">
+    <div class="metric card">
+      <span class="num">4&times;</span>
+      <span class="what">End-to-end speedup in production</span>
+      <span class="how">Optimization across all layers of a production C++ analytical database engine.</span>
+      <span class="where">Huawei &middot; GaussDB</span>
+    </div>
+    <div class="metric card">
+      <span class="num">3&times; SOTA</span>
+      <span class="what">Hundreds of millions of TPS</span>
+      <span class="how">Distributed transactions with RDMA-based replication and optimistic concurrency control.</span>
+      <span class="where"><a href="files/Dandelion.pdf">Dandelion</a> &middot; VLDB 2025</span>
+    </div>
+    <div class="metric card">
+      <span class="num">3.5&times; SOTA</span>
+      <span class="what">Billions of ops/sec</span>
+      <span class="how">Memory-resident hashtable built on memory-layout optimization and prefetching.</span>
+      <span class="where"><a href="files/dlht.pdf">DLHT</a> &middot; HPDC 2024</span>
+    </div>
+    <div class="metric card">
+      <span class="num">10s of M</span>
+      <span class="what">Replicated writes/sec</span>
+      <span class="how">High-throughput RDMA library and replication protocols (Paxos, Raft).</span>
+      <span class="where"><a href="https://github.com/vasigavr1/Odyssey">Odyssey</a> &middot; EuroSys 2021</span>
+    </div>
+  </div>
+
+  <h2>Expertise</h2>
+  <dl class="skills">
+    <dt>Software engineering</dt><dd><span class="tag">C</span><span class="tag">C++17/20</span></dd>
+    <dt>Performance</dt><dd><span class="tag">CPU / NUMA / cache optimization</span><span class="tag">perf</span><span class="tag">VTune</span></dd>
+    <dt>Concurrency</dt><dd><span class="tag">Multithreading</span><span class="tag">C/C++ memory model</span><span class="tag">CPU memory models</span></dd>
+    <dt>Networking</dt><dd><span class="tag">RDMA (InfiniBand / RoCE)</span></dd>
+    <dt>Distributed systems</dt><dd><span class="tag">Consensus</span><span class="tag">Replication</span><span class="tag">Distributed transactions</span></dd>
+    <dt>Computer architecture</dt><dd><span class="tag">Cores</span><span class="tag">Caches</span><span class="tag">NUMA</span><span class="tag">Cache coherence</span><span class="tag">NoCs</span></dd>
+    <dt>Hardware design</dt><dd><span class="tag">FPGA (VHDL)</span></dd>
+  </dl>
+
+  <h2>Experience &amp; education</h2>
+  <ol class="timeline">
+    <li>
+      <span class="when">2021 &ndash; present</span>
+      <span class="what">Senior Engineer <span class="org">&middot; Huawei Research UK, Database Lab (remote)</span></span>
+      <ul>
+        <li>4&times; end-to-end speedup in a production C++ analytical database</li>
+        <li>Distributed transactions at hundreds of millions of TPS (VLDB '25)</li>
+        <li>Hashtable sustaining billions of ops/sec (HPDC '24)</li>
+      </ul>
+    </li>
+    <li>
+      <span class="when">2016 &ndash; 2021</span>
+      <span class="what">PhD in Computer Science, then Postdoc <span class="org">&middot; University of Edinburgh</span></span>
+      <ul>
+        <li>RDMA library and replication protocols at tens of millions of writes/sec (EuroSys '21)</li>
+        <li>RDMA key-value store implementing the C++ memory model at hundreds of millions of requests/sec (PPoPP '20)</li>
+        <li>Teaching assistant for Computer Architecture and Parallel Architectures; guest lectures</li>
+      </ul>
+    </li>
+    <li>
+      <span class="when">2009 &ndash; 2015</span>
+      <span class="what">Diploma (BSc + MSc), Electrical &amp; Computer Engineering <span class="org">&middot; DUTH, Greece</span></span>
+      <ul>
+        <li>Thesis: pipelined CPU with cache hierarchy, branch predictor and network-on-chip, in VHDL on an FPGA</li>
+      </ul>
+    </li>
+  </ol>
 
   <h2>Service</h2>
-  <p>Program committee: PaPoC 2023, ASPLOS 2023, ASPLOS 2024</p>
+  <p>Program committee: ASPLOS 2023, ASPLOS 2024</p>
 </section>
 
 <!-- ================= PUBLICATIONS ================= -->
@@ -390,7 +485,7 @@
   <div class="repos">
     <a class="repo card" href="https://github.com/vasigavr1/Odyssey">
       <strong>Odyssey</strong>
-      <span>RDMA framework for building and evaluating strongly-consistent replication protocols.</span>
+      <span>High-throughput RDMA library and replication protocols (Paxos, Raft): tens of millions of writes/sec.</span>
       <small>EuroSys '21 &rarr;</small>
     </a>
     <a class="repo card" href="https://github.com/vasigavr1/Hermes">
@@ -400,7 +495,7 @@
     </a>
     <a class="repo card" href="https://github.com/vasigavr1/Kite">
       <strong>Kite</strong>
-      <span>Efficient and available release consistency for the datacenter.</span>
+      <span>RDMA-based key-value store implementing the C++ memory model: hundreds of millions of requests/sec.</span>
       <small>PPoPP '20 &rarr;</small>
     </a>
     <a class="repo card" href="https://github.com/vasigavr1/ccKVS">
