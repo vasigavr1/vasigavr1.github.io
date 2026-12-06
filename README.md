@@ -3,7 +3,7 @@
 Personal homepage: a single static `index.html`, served by GitHub Pages.
 
 - `files/`: paper PDFs
-- `images/profile.png`: profile photo
+- `images/profile.jpg`: profile photo
 - `.nojekyll`: tells GitHub Pages to serve the files as-is, with no Jekyll build
 
 To preview locally, open `index.html` in a browser.
