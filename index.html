@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vasilis Gavrielatos</title>
+<meta name="description" content="Vasilis Gavrielatos, Senior Researcher in the Database team of Huawei Research UK. Databases, computer architecture, distributed systems.">
+<meta property="og:title" content="Vasilis Gavrielatos">
+<meta property="og:description" content="Senior Researcher, Huawei Research UK">
+<meta property="og:image" content="https://vasigavr1.github.io/images/profile.png">
+<link rel="icon" href="images/profile.png">
+<style>
+  :root {
+    --bg: #fdfdfc;
+    --fg: #1f2328;
+    --muted: #5d646c;
+    --rule: #e3e5e8;
+    --accent: #1f5fa8;
+    --award: #c2410c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181b;
+      --fg: #e6e8ea;
+      --muted: #9aa1a8;
+      --rule: #2c3035;
+      --accent: #7cb4f0;
+      --award: #fb923c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header { display: flex; gap: 1.75rem; align-items: center; margin-bottom: 2.25rem; }
+  header img {
+    width: 132px; height: 132px; flex: none;
+    border-radius: 50%; object-fit: cover;
+  }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  .role { margin: 0; color: var(--muted); }
+  .contact { margin: .6rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: .95rem; }
+
+  h2 {
+    font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 2.75rem 0 1rem; padding-bottom: .4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 { font-size: 1rem; margin: 2rem 0 .75rem; }
+
+  .pubs { list-style: none; margin: 0; padding: 0; }
+  .pubs li { margin-bottom: 1.25rem; }
+  .title { font-weight: 600; }
+  .authors, .venue { display: block; font-size: .92rem; color: var(--muted); }
+  .authors b { color: var(--fg); font-weight: 600; }
+  .venue { font-style: italic; }
+  .award {
+    display: inline-block; margin-left: .35rem; padding: 0 .45rem;
+    font-size: .72rem; font-weight: 600; line-height: 1.6; vertical-align: .1em;
+    font-style: normal; color: var(--award); border: 1px solid currentColor; border-radius: 4px;
+  }
+  .links { display: block; margin-top: .3rem; font-size: .85rem; }
+  .links a { margin-right: .85rem; }
+
+  footer { margin-top: 3.5rem; font-size: .8rem; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    main { padding-top: 2rem; }
+    header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    header img { width: 104px; height: 104px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <img src="images/profile.png" alt="Photo of Vasilis Gavrielatos">
+  <div>
+    <h1>Vasilis Gavrielatos</h1>
+    <p class="role">Senior Researcher, Database team, Huawei Research UK &middot; Edinburgh</p>
+    <ul class="contact">
+      <li><a href="mailto:vasigavr1@gmail.com">vasigavr1@gmail.com</a></li>
+      <li><a href="https://github.com/vasigavr1">GitHub</a></li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <p>My expertise spans databases, computer architecture, C/C++ and multi-threaded programming.</p>
+  <p>Since 2023, I have been optimizing the vectorized execution engine of GaussDB, which is now the fastest engine of all those we have measured (TPC-H).
+  Before that, I built <a href="files/dlht.pdf">DLHT</a> (the world's fastest hashtable), <a href="files/Dandelion.pdf">Dandelion</a> (the world's fastest distributed transactions) and <a href="https://github.com/vasigavr1/Odyssey">Odyssey</a> (the world's fastest RDMA library).</p>
+</section>
+
+<section>
+<h2>Publications</h2>
+<ol class="pubs">
+
+  <li>
+    <span class="title">Dandelion: Smaller Clusters, Bigger Speeds&mdash;Distributed Transactions Redefined</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Chris Jensen, Nikos Ntarmos</span>
+    <span class="venue">VLDB 2025</span>
+    <span class="links"><a href="files/Dandelion.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">The LAW Theorem: Local Reads and Linearizable Asynchronous Replication</span>
+    <span class="authors">Antonis Katsarakis, <b>Vasilis Gavrielatos</b>, Emmanouil Giortamis, Pramod Bhatotia, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan, Panagiota Fatourou</span>
+    <span class="venue">VLDB 2025</span>
+    <span class="links"><a href="files/LawTheorem.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">Fast, Highly Available, and Recoverable Transactions on Disaggregated Data Stores</span>
+    <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos, Vijay Nagarajan</span>
+    <span class="venue">EDBT 2025</span>
+    <span class="links"><a href="files/Pandora.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">DLHT: A Non-blocking Resizable Hashtable with Fast Deletes and Memory-awareness</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos</span>
+    <span class="venue">HPDC 2024</span>
+    <span class="links"><a href="files/dlht.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">HeteroGen: Automatic Synthesis of Heterogeneous Cache Coherence Protocols</span>
+    <span class="authors">Nicolai Oswald, Vijay Nagarajan, Daniel J. Sorin, <b>Vasilis Gavrielatos</b>, Theo Olausson, Reece Carr</span>
+    <span class="venue">HPCA 2022 <span class="award">IEEE Micro Top Picks</span></span>
+    <span class="links"><a href="files/heterogen-hpca-22.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">Avocado: A Secure In-Memory Distributed Storage System</span>
+    <span class="authors">Maurice Bailleu, Dimitra Giantsidi, <b>Vasilis Gavrielatos</b>, Le Quoc Do, Vijay Nagarajan, Pramod Bhatotia</span>
+    <span class="venue">USENIX ATC 2021</span>
+    <span class="links"><a href="files/Avocado_ATC21.pdf">pdf</a><a href="https://www.usenix.org/conference/atc21/presentation/bailleu">slides &amp; video</a></span>
+  </li>
+
+  <li>
+    <span class="title">Odyssey: The Impact of Modern Hardware on Strongly-Consistent Replication Protocols</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
+    <span class="venue">EuroSys 2021</span>
+    <span class="links"><a href="files/Odyssey_Eurosys_2021.pdf">pdf</a><a href="https://github.com/vasigavr1/Odyssey">code</a><a href="https://www.youtube.com/watch?v=QBwGhxPiTyI">video</a></span>
+  </li>
+
+  <li>
+    <span class="title">Towards the Synthesis of Coherence/Replication Protocols from Consistency Models via Real-Time Orderings</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Panagiota Fatourou</span>
+    <span class="venue">PaPoC 2021</span>
+    <span class="links"><a href="files/real-time-papoc-21.pdf">pdf</a><a href="https://www.youtube.com/watch?v=fe-uxY7cPTY">video</a></span>
+  </li>
+
+  <li>
+    <span class="title">Hermes: A Fast, Fault-Tolerant and Linearizable Replication Protocol</span>
+    <span class="authors">Antonios Katsarakis, <b>Vasilis Gavrielatos</b>, M. R. Siavash Katebzadeh, Arpit Joshi, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan</span>
+    <span class="venue">ASPLOS 2020 <span class="award">IEEE Micro Top Picks Honourable Mention</span></span>
+    <span class="links"><a href="files/Hermes-ASPLOS20.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/hermes-reliable-replication-protocol">slides</a><a href="https://www.youtube.com/watch?v=5HwOdAjqEdE">video</a><a href="https://hermes-protocol.com/">webpage</a><a href="https://github.com/vasigavr1/Hermes">code</a></span>
+  </li>
+
+  <li>
+    <span class="title">Lazy Release Persistency</span>
+    <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Arpit Joshi</span>
+    <span class="venue">ASPLOS 2020</span>
+    <span class="links"><a href="files/LRP-ASPLOS20.pdf">pdf</a><a href="https://www.youtube.com/watch?v=rE0dpTosYjE">video</a></span>
+  </li>
+
+  <li>
+    <span class="title">Kite: Efficient and Available Release Consistency for the Datacenter</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan, Boris Grot, Arpit Joshi</span>
+    <span class="venue">PPoPP 2020 <span class="award">Best Paper Nominee</span></span>
+    <span class="links"><a href="files/Kite_PPoPP_authors.pdf">extended version</a><a href="files/Kite_PPoPP.pdf">published version</a><a href="https://www.slideshare.net/VasilisGavrielatos/kite-efficient-and-available-release-consistency-for-the-datacenter">slides</a><a href="https://github.com/vasigavr1/Kite">code</a></span>
+  </li>
+
+  <li>
+    <span class="title">Scale-Out ccNUMA: Exploiting Skew with Strongly Consistent Caching</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Arpit Joshi, Nicolai Oswald, Boris Grot, Vijay Nagarajan</span>
+    <span class="venue">EuroSys 2018</span>
+    <span class="links"><a href="files/Scale-out-ccNUMA.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/scaleout-ccnuma-eurosys18">slides</a><a href="https://github.com/vasigavr1/ccKVS">code</a></span>
+  </li>
+
+  <li>
+    <span class="title">Extending Classic Paxos for High-performance Read-Modify-Write Registers</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
+    <span class="venue">arXiv 2021</span>
+    <span class="links"><a href="files/Paxos_spec.pdf">pdf</a><a href="https://arxiv.org/abs/2103.14701">arXiv</a></span>
+  </li>
+
+</ol>
+
+<h3>Thesis and other writing</h3>
+<ol class="pubs">
+
+  <li>
+    <span class="title">Designing the Replication Layer of a General-Purpose Datacenter Key-Value Store</span>
+    <span class="authors"><b>Vasilis Gavrielatos</b></span>
+    <span class="venue">PhD thesis</span>
+    <span class="links"><a href="files/thesis.pdf">pdf</a></span>
+  </li>
+
+  <li>
+    <span class="title">Key-Value Stores from the Lens of Shared Memory</span>
+    <span class="authors">Vijay Nagarajan, Boris Grot, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis</span>
+    <span class="venue">ACM SIGARCH Blog, May 2020</span>
+    <span class="links"><a href="https://www.sigarch.org/key-value-stores-from-the-lens-of-shared-memory/">link</a></span>
+  </li>
+
+</ol>
+</section>
+
+<section>
+<h2>Service</h2>
+<p>Program committee: PaPoC 2023, ASPLOS 2023, ASPLOS 2024</p>
+</section>
+
+<footer>&copy; 2026 Vasilis Gavrielatos</footer>
+
+</main>
+</body>
+</html>
