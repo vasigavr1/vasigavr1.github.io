@@ -9,222 +9,493 @@
 <meta property="og:description" content="Senior Researcher, Huawei Research UK">
 <meta property="og:image" content="https://vasigavr1.github.io/images/profile.jpg">
 <link rel="icon" href="images/profile.jpg">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Apply the saved theme before first paint to avoid a flash.
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
 <style>
+  /* ---------- theme ---------- */
   :root {
-    --bg: #fdfdfc;
-    --fg: #1f2328;
-    --muted: #5d646c;
-    --rule: #e3e5e8;
-    --accent: #1f5fa8;
+    --bg: #fbfbfa;
+    --surface: #ffffff;
+    --fg: #1d2127;
+    --muted: #5b636c;
+    --rule: #e4e6e9;
+    --accent: #1d5fae;
+    --accent-soft: rgba(29, 95, 174, .09);
     --award: #c2410c;
+    --award-soft: rgba(194, 65, 12, .08);
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+  }
+  :root[data-theme="dark"] {
+    --bg: #131518;
+    --surface: #1b1e22;
+    --fg: #e7e9eb;
+    --muted: #9ba2aa;
+    --rule: #2b2f35;
+    --accent: #7db5f2;
+    --accent-soft: rgba(125, 181, 242, .12);
+    --award: #fb923c;
+    --award-soft: rgba(251, 146, 60, .12);
+    --shadow: none;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181b;
-      --fg: #e6e8ea;
-      --muted: #9aa1a8;
-      --rule: #2c3035;
-      --accent: #7cb4f0;
+    :root:not([data-theme="light"]) {
+      --bg: #131518;
+      --surface: #1b1e22;
+      --fg: #e7e9eb;
+      --muted: #9ba2aa;
+      --rule: #2b2f35;
+      --accent: #7db5f2;
+      --accent-soft: rgba(125, 181, 242, .12);
       --award: #fb923c;
+      --award-soft: rgba(251, 146, 60, .12);
+      --shadow: none;
     }
   }
+
+  /* ---------- base ---------- */
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--fg);
     font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    transition: background-color .2s, color .2s;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 1.5rem; }
 
-  header { display: flex; gap: 1.75rem; align-items: center; margin-bottom: 2.25rem; }
-  header img {
-    width: 132px; height: 132px; flex: none;
-    border-radius: 50%; object-fit: cover;
-  }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
-  .role { margin: 0; color: var(--muted); }
-  .contact { margin: .6rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: .95rem; }
-
-  h2 {
-    font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--muted); margin: 2.75rem 0 1rem; padding-bottom: .4rem;
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--rule);
   }
-  h3 { font-size: 1rem; margin: 2rem 0 .75rem; }
+  .topbar .wrap { display: flex; align-items: center; gap: 1rem; height: 3.5rem; }
+  .brand { font-weight: 650; color: var(--fg); white-space: nowrap; margin-right: auto; }
+  .brand:hover { text-decoration: none; }
+  .tabs { display: flex; gap: .25rem; height: 100%; }
+  .tabs a {
+    display: flex; align-items: center; padding: 0 .8rem; height: 100%;
+    color: var(--muted); font-size: .95rem; font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs a:hover { color: var(--fg); text-decoration: none; }
+  .tabs a[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .theme-toggle {
+    flex: none; display: grid; place-items: center;
+    width: 2.25rem; height: 2.25rem; padding: 0;
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--rule); border-radius: 8px; cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--fg); background: var(--accent-soft); }
+  .theme-toggle svg { width: 18px; height: 18px; }
+  .theme-toggle .sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+  }
 
+  /* ---------- profile header ---------- */
+  .profile { display: flex; gap: 1.75rem; align-items: center; padding: 3rem 0 2rem; }
+  .profile img {
+    width: 136px; height: 136px; flex: none;
+    border-radius: 50%; object-fit: cover;
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--rule);
+  }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 .3rem; letter-spacing: -.015em; }
+  .role { margin: 0; color: var(--muted); }
+  .contact { margin: .8rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .contact a {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .2rem .7rem; font-size: .88rem;
+    border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+    color: var(--fg);
+  }
+  .contact a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .contact svg { width: 15px; height: 15px; flex: none; }
+
+  /* ---------- panels ---------- */
+  .panel { padding-bottom: 3rem; }
+  .js .panel[hidden] { display: none; }
+  h2 {
+    font-size: .78rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); margin: 2.5rem 0 1rem;
+  }
+  .panel > h2:first-child { margin-top: 1rem; }
+  .lead { font-size: 1.06rem; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 1.1rem 1.25rem;
+  }
+  .highlights { list-style: none; margin: 0; display: grid; gap: .75rem; }
+  .highlights li { display: flex; gap: .75rem; align-items: baseline; }
+  .highlights .award { flex: none; margin: 0; }
+
+  /* ---------- publications ---------- */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0 .5rem; }
+  .chip {
+    padding: .25rem .8rem; font: inherit; font-size: .85rem;
+    color: var(--muted); background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 999px; cursor: pointer;
+  }
+  .chip:hover { color: var(--fg); }
+  .chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .count { margin-left: auto; font-size: .85rem; color: var(--muted); }
+
+  .year {
+    font-size: .95rem; font-weight: 650; color: var(--muted);
+    margin: 1.75rem 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--rule);
+  }
   .pubs { list-style: none; margin: 0; padding: 0; }
-  .pubs li { margin-bottom: 1.25rem; }
+  .pubs li { padding: .7rem 0; }
+  .pubs li[hidden] { display: none; }
   .title { font-weight: 600; }
   .authors, .venue { display: block; font-size: .92rem; color: var(--muted); }
   .authors b { color: var(--fg); font-weight: 600; }
   .venue { font-style: italic; }
   .award {
-    display: inline-block; margin-left: .35rem; padding: 0 .45rem;
-    font-size: .72rem; font-weight: 600; line-height: 1.6; vertical-align: .1em;
-    font-style: normal; color: var(--award); border: 1px solid currentColor; border-radius: 4px;
+    display: inline-block; margin-left: .4rem; padding: 0 .5rem;
+    font-size: .72rem; font-weight: 600; line-height: 1.7; vertical-align: .1em;
+    font-style: normal; color: var(--award); background: var(--award-soft);
+    border-radius: 999px;
   }
-  .links { display: block; margin-top: .3rem; font-size: .85rem; }
-  .links a { margin-right: .85rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+  .links a {
+    padding: 0 .55rem; font-size: .8rem; line-height: 1.75;
+    border: 1px solid var(--rule); border-radius: 6px;
+  }
+  .links a:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
 
-  footer { margin-top: 3.5rem; font-size: .8rem; color: var(--muted); }
+  /* ---------- code ---------- */
+  .repos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+  .repo { display: flex; flex-direction: column; color: var(--fg); transition: border-color .15s, transform .15s; }
+  .repo:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+  .repo strong { font-size: 1.02rem; }
+  .repo span { font-size: .9rem; color: var(--muted); margin-top: .3rem; flex: 1; }
+  .repo small { font-size: .8rem; color: var(--accent); margin-top: .75rem; }
 
-  @media (max-width: 560px) {
-    main { padding-top: 2rem; }
-    header { flex-direction: column; align-items: flex-start; gap: 1rem; }
-    header img { width: 104px; height: 104px; }
+  footer { border-top: 1px solid var(--rule); padding: 1.5rem 0 2.5rem; font-size: .8rem; color: var(--muted); }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 600px) {
+    .brand { display: none; }
+    .tabs { margin-right: auto; }
+    .tabs a { padding: 0 .55rem; }
+    .profile { flex-direction: column; align-items: flex-start; gap: 1.1rem; padding-top: 2rem; }
+    .profile img { width: 104px; height: 104px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<main>
 
-<header>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#about">Vasilis Gavrielatos</a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <a href="#about" role="tab" id="tab-about" aria-controls="panel-about">About</a>
+      <a href="#publications" role="tab" id="tab-publications" aria-controls="panel-publications">Publications</a>
+      <a href="#code" role="tab" id="tab-code" aria-controls="panel-code">Code</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</div>
+
+<main class="wrap">
+
+<header class="profile">
   <img src="images/profile.jpg" alt="Photo of Vasilis Gavrielatos">
   <div>
     <h1>Vasilis Gavrielatos</h1>
     <p class="role">Senior Researcher, Database team, Huawei Research UK &middot; Edinburgh</p>
     <ul class="contact">
-      <li><a href="mailto:vasigavr1@gmail.com">vasigavr1@gmail.com</a></li>
-      <li><a href="https://scholar.google.com/citations?user=4J3OpKsAAAAJ&amp;hl=en">Google Scholar</a></li>
-      <li><a href="https://github.com/vasigavr1">GitHub</a></li>
+      <li><a href="mailto:vasigavr1@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=4J3OpKsAAAAJ&amp;hl=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.6V16c0 1.7 3 4 6.8 4s6.8-2.3 6.8-4v-3.4L12 16.3l-6.8-3.7z"/></svg>Google Scholar</a></li>
+      <li><a href="https://github.com/vasigavr1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a></li>
     </ul>
   </div>
 </header>
 
-<section>
-  <p>My expertise spans databases, computer architecture, C/C++ and multi-threaded programming.</p>
+<!-- ================= ABOUT ================= -->
+<section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+  <h2>About</h2>
+  <p class="lead">My expertise spans databases, computer architecture, C/C++ and multi-threaded programming.</p>
   <p>Since 2023, I have been optimizing the vectorized execution engine of GaussDB, which is now the fastest engine of all those we have measured (TPC-H).
   Before that, I built <a href="files/dlht.pdf">DLHT</a> (the world's fastest hashtable), <a href="files/Dandelion.pdf">Dandelion</a> (the world's fastest distributed transactions) and <a href="https://github.com/vasigavr1/Odyssey">Odyssey</a> (the world's fastest RDMA library).</p>
+
+  <h2>Highlights</h2>
+  <ul class="highlights card">
+    <li><span class="award">Top Picks</span><span><b>HeteroGen</b> (HPCA '22) selected for IEEE Micro Top Picks</span></li>
+    <li><span class="award">Honourable Mention</span><span><b>Hermes</b> (ASPLOS '20): IEEE Micro Top Picks Honourable Mention</span></li>
+    <li><span class="award">Nominee</span><span><b>Kite</b> (PPoPP '20): Best Paper Nominee</span></li>
+  </ul>
+
+  <h2>Service</h2>
+  <p>Program committee: PaPoC 2023, ASPLOS 2023, ASPLOS 2024</p>
 </section>
 
-<section>
-<h2>Publications</h2>
-<ol class="pubs">
+<!-- ================= PUBLICATIONS ================= -->
+<section class="panel" id="panel-publications" role="tabpanel" aria-labelledby="tab-publications">
+  <h2>Publications</h2>
 
-  <li>
-    <span class="title">Dandelion: Smaller Clusters, Bigger Speeds&mdash;Distributed Transactions Redefined</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Chris Jensen, Nikos Ntarmos</span>
-    <span class="venue">VLDB 2025</span>
-    <span class="links"><a href="files/Dandelion.pdf">pdf</a></span>
-  </li>
+  <div class="toolbar" role="group" aria-label="Filter publications">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-filter="first" aria-pressed="false">First author</button>
+    <button class="chip" type="button" data-filter="award" aria-pressed="false">Awards</button>
+    <span class="count" aria-live="polite"></span>
+  </div>
 
-  <li>
-    <span class="title">The LAW Theorem: Local Reads and Linearizable Asynchronous Replication</span>
-    <span class="authors">Antonis Katsarakis, <b>Vasilis Gavrielatos</b>, Emmanouil Giortamis, Pramod Bhatotia, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan, Panagiota Fatourou</span>
-    <span class="venue">VLDB 2025</span>
-    <span class="links"><a href="files/LawTheorem.pdf">pdf</a></span>
-  </li>
+  <h3 class="year">2025</h3>
+  <ol class="pubs">
+    <li data-first>
+      <span class="title">Dandelion: Smaller Clusters, Bigger Speeds&mdash;Distributed Transactions Redefined</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Chris Jensen, Nikos Ntarmos</span>
+      <span class="venue">VLDB 2025</span>
+      <span class="links"><a href="files/Dandelion.pdf">pdf</a></span>
+    </li>
+    <li>
+      <span class="title">The LAW Theorem: Local Reads and Linearizable Asynchronous Replication</span>
+      <span class="authors">Antonis Katsarakis, <b>Vasilis Gavrielatos</b>, Emmanouil Giortamis, Pramod Bhatotia, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan, Panagiota Fatourou</span>
+      <span class="venue">VLDB 2025</span>
+      <span class="links"><a href="files/LawTheorem.pdf">pdf</a></span>
+    </li>
+    <li>
+      <span class="title">Fast, Highly Available, and Recoverable Transactions on Disaggregated Data Stores</span>
+      <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos, Vijay Nagarajan</span>
+      <span class="venue">EDBT 2025</span>
+      <span class="links"><a href="files/Pandora.pdf">pdf</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">Fast, Highly Available, and Recoverable Transactions on Disaggregated Data Stores</span>
-    <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos, Vijay Nagarajan</span>
-    <span class="venue">EDBT 2025</span>
-    <span class="links"><a href="files/Pandora.pdf">pdf</a></span>
-  </li>
+  <h3 class="year">2024</h3>
+  <ol class="pubs">
+    <li data-first>
+      <span class="title">DLHT: A Non-blocking Resizable Hashtable with Fast Deletes and Memory-awareness</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos</span>
+      <span class="venue">HPDC 2024</span>
+      <span class="links"><a href="files/dlht.pdf">pdf</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">DLHT: A Non-blocking Resizable Hashtable with Fast Deletes and Memory-awareness</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonis Katsarakis, Nikos Ntarmos</span>
-    <span class="venue">HPDC 2024</span>
-    <span class="links"><a href="files/dlht.pdf">pdf</a></span>
-  </li>
+  <h3 class="year">2022</h3>
+  <ol class="pubs">
+    <li data-award>
+      <span class="title">HeteroGen: Automatic Synthesis of Heterogeneous Cache Coherence Protocols</span>
+      <span class="authors">Nicolai Oswald, Vijay Nagarajan, Daniel J. Sorin, <b>Vasilis Gavrielatos</b>, Theo Olausson, Reece Carr</span>
+      <span class="venue">HPCA 2022 <span class="award">IEEE Micro Top Picks</span></span>
+      <span class="links"><a href="files/heterogen-hpca-22.pdf">pdf</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">HeteroGen: Automatic Synthesis of Heterogeneous Cache Coherence Protocols</span>
-    <span class="authors">Nicolai Oswald, Vijay Nagarajan, Daniel J. Sorin, <b>Vasilis Gavrielatos</b>, Theo Olausson, Reece Carr</span>
-    <span class="venue">HPCA 2022 <span class="award">IEEE Micro Top Picks</span></span>
-    <span class="links"><a href="files/heterogen-hpca-22.pdf">pdf</a></span>
-  </li>
+  <h3 class="year">2021</h3>
+  <ol class="pubs">
+    <li>
+      <span class="title">Avocado: A Secure In-Memory Distributed Storage System</span>
+      <span class="authors">Maurice Bailleu, Dimitra Giantsidi, <b>Vasilis Gavrielatos</b>, Le Quoc Do, Vijay Nagarajan, Pramod Bhatotia</span>
+      <span class="venue">USENIX ATC 2021</span>
+      <span class="links"><a href="files/Avocado_ATC21.pdf">pdf</a><a href="https://www.usenix.org/conference/atc21/presentation/bailleu">slides &amp; video</a></span>
+    </li>
+    <li data-first>
+      <span class="title">Odyssey: The Impact of Modern Hardware on Strongly-Consistent Replication Protocols</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
+      <span class="venue">EuroSys 2021</span>
+      <span class="links"><a href="files/Odyssey_Eurosys_2021.pdf">pdf</a><a href="https://github.com/vasigavr1/Odyssey">code</a><a href="https://www.youtube.com/watch?v=QBwGhxPiTyI">video</a></span>
+    </li>
+    <li data-first>
+      <span class="title">Towards the Synthesis of Coherence/Replication Protocols from Consistency Models via Real-Time Orderings</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Panagiota Fatourou</span>
+      <span class="venue">PaPoC 2021</span>
+      <span class="links"><a href="files/real-time-papoc-21.pdf">pdf</a><a href="https://www.youtube.com/watch?v=fe-uxY7cPTY">video</a></span>
+    </li>
+    <li data-first>
+      <span class="title">Extending Classic Paxos for High-performance Read-Modify-Write Registers</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
+      <span class="venue">arXiv 2021</span>
+      <span class="links"><a href="files/Paxos_spec.pdf">pdf</a><a href="https://arxiv.org/abs/2103.14701">arXiv</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">Avocado: A Secure In-Memory Distributed Storage System</span>
-    <span class="authors">Maurice Bailleu, Dimitra Giantsidi, <b>Vasilis Gavrielatos</b>, Le Quoc Do, Vijay Nagarajan, Pramod Bhatotia</span>
-    <span class="venue">USENIX ATC 2021</span>
-    <span class="links"><a href="files/Avocado_ATC21.pdf">pdf</a><a href="https://www.usenix.org/conference/atc21/presentation/bailleu">slides &amp; video</a></span>
-  </li>
+  <h3 class="year">2020</h3>
+  <ol class="pubs">
+    <li data-award>
+      <span class="title">Hermes: A Fast, Fault-Tolerant and Linearizable Replication Protocol</span>
+      <span class="authors">Antonios Katsarakis, <b>Vasilis Gavrielatos</b>, M. R. Siavash Katebzadeh, Arpit Joshi, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan</span>
+      <span class="venue">ASPLOS 2020 <span class="award">IEEE Micro Top Picks Honourable Mention</span></span>
+      <span class="links"><a href="files/Hermes-ASPLOS20.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/hermes-reliable-replication-protocol">slides</a><a href="https://www.youtube.com/watch?v=5HwOdAjqEdE">video</a><a href="https://hermes-protocol.com/">webpage</a><a href="https://github.com/vasigavr1/Hermes">code</a></span>
+    </li>
+    <li>
+      <span class="title">Lazy Release Persistency</span>
+      <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Arpit Joshi</span>
+      <span class="venue">ASPLOS 2020</span>
+      <span class="links"><a href="files/LRP-ASPLOS20.pdf">pdf</a><a href="https://www.youtube.com/watch?v=rE0dpTosYjE">video</a></span>
+    </li>
+    <li data-first data-award>
+      <span class="title">Kite: Efficient and Available Release Consistency for the Datacenter</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan, Boris Grot, Arpit Joshi</span>
+      <span class="venue">PPoPP 2020 <span class="award">Best Paper Nominee</span></span>
+      <span class="links"><a href="files/Kite_PPoPP_authors.pdf">extended version</a><a href="files/Kite_PPoPP.pdf">published version</a><a href="https://www.slideshare.net/VasilisGavrielatos/kite-efficient-and-available-release-consistency-for-the-datacenter">slides</a><a href="https://github.com/vasigavr1/Kite">code</a></span>
+    </li>
+    <li>
+      <span class="title">Key-Value Stores from the Lens of Shared Memory</span>
+      <span class="authors">Vijay Nagarajan, Boris Grot, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis</span>
+      <span class="venue">ACM SIGARCH Blog, May 2020</span>
+      <span class="links"><a href="https://www.sigarch.org/key-value-stores-from-the-lens-of-shared-memory/">link</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">Odyssey: The Impact of Modern Hardware on Strongly-Consistent Replication Protocols</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
-    <span class="venue">EuroSys 2021</span>
-    <span class="links"><a href="files/Odyssey_Eurosys_2021.pdf">pdf</a><a href="https://github.com/vasigavr1/Odyssey">code</a><a href="https://www.youtube.com/watch?v=QBwGhxPiTyI">video</a></span>
-  </li>
+  <h3 class="year">2018</h3>
+  <ol class="pubs">
+    <li data-first>
+      <span class="title">Scale-Out ccNUMA: Exploiting Skew with Strongly Consistent Caching</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Arpit Joshi, Nicolai Oswald, Boris Grot, Vijay Nagarajan</span>
+      <span class="venue">EuroSys 2018</span>
+      <span class="links"><a href="files/Scale-out-ccNUMA.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/scaleout-ccnuma-eurosys18">slides</a><a href="https://github.com/vasigavr1/ccKVS">code</a></span>
+    </li>
+  </ol>
 
-  <li>
-    <span class="title">Towards the Synthesis of Coherence/Replication Protocols from Consistency Models via Real-Time Orderings</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Panagiota Fatourou</span>
-    <span class="venue">PaPoC 2021</span>
-    <span class="links"><a href="files/real-time-papoc-21.pdf">pdf</a><a href="https://www.youtube.com/watch?v=fe-uxY7cPTY">video</a></span>
-  </li>
-
-  <li>
-    <span class="title">Hermes: A Fast, Fault-Tolerant and Linearizable Replication Protocol</span>
-    <span class="authors">Antonios Katsarakis, <b>Vasilis Gavrielatos</b>, M. R. Siavash Katebzadeh, Arpit Joshi, Aleksandar Dragojevic, Boris Grot, Vijay Nagarajan</span>
-    <span class="venue">ASPLOS 2020 <span class="award">IEEE Micro Top Picks Honourable Mention</span></span>
-    <span class="links"><a href="files/Hermes-ASPLOS20.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/hermes-reliable-replication-protocol">slides</a><a href="https://www.youtube.com/watch?v=5HwOdAjqEdE">video</a><a href="https://hermes-protocol.com/">webpage</a><a href="https://github.com/vasigavr1/Hermes">code</a></span>
-  </li>
-
-  <li>
-    <span class="title">Lazy Release Persistency</span>
-    <span class="authors">Mahesh Dananjaya, <b>Vasilis Gavrielatos</b>, Vijay Nagarajan, Arpit Joshi</span>
-    <span class="venue">ASPLOS 2020</span>
-    <span class="links"><a href="files/LRP-ASPLOS20.pdf">pdf</a><a href="https://www.youtube.com/watch?v=rE0dpTosYjE">video</a></span>
-  </li>
-
-  <li>
-    <span class="title">Kite: Efficient and Available Release Consistency for the Datacenter</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan, Boris Grot, Arpit Joshi</span>
-    <span class="venue">PPoPP 2020 <span class="award">Best Paper Nominee</span></span>
-    <span class="links"><a href="files/Kite_PPoPP_authors.pdf">extended version</a><a href="files/Kite_PPoPP.pdf">published version</a><a href="https://www.slideshare.net/VasilisGavrielatos/kite-efficient-and-available-release-consistency-for-the-datacenter">slides</a><a href="https://github.com/vasigavr1/Kite">code</a></span>
-  </li>
-
-  <li>
-    <span class="title">Scale-Out ccNUMA: Exploiting Skew with Strongly Consistent Caching</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Arpit Joshi, Nicolai Oswald, Boris Grot, Vijay Nagarajan</span>
-    <span class="venue">EuroSys 2018</span>
-    <span class="links"><a href="files/Scale-out-ccNUMA.pdf">pdf</a><a href="https://www.slideshare.net/AntoniosKatsarakis/scaleout-ccnuma-eurosys18">slides</a><a href="https://github.com/vasigavr1/ccKVS">code</a></span>
-  </li>
-
-  <li>
-    <span class="title">Extending Classic Paxos for High-performance Read-Modify-Write Registers</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b>, Antonios Katsarakis, Vijay Nagarajan</span>
-    <span class="venue">arXiv 2021</span>
-    <span class="links"><a href="files/Paxos_spec.pdf">pdf</a><a href="https://arxiv.org/abs/2103.14701">arXiv</a></span>
-  </li>
-
-</ol>
-
-<h3>Thesis and other writing</h3>
-<ol class="pubs">
-
-  <li>
-    <span class="title">Designing the Replication Layer of a General-Purpose Datacenter Key-Value Store</span>
-    <span class="authors"><b>Vasilis Gavrielatos</b></span>
-    <span class="venue">PhD thesis</span>
-    <span class="links"><a href="files/thesis.pdf">pdf</a></span>
-  </li>
-
-  <li>
-    <span class="title">Key-Value Stores from the Lens of Shared Memory</span>
-    <span class="authors">Vijay Nagarajan, Boris Grot, <b>Vasilis Gavrielatos</b>, Antonis Katsarakis</span>
-    <span class="venue">ACM SIGARCH Blog, May 2020</span>
-    <span class="links"><a href="https://www.sigarch.org/key-value-stores-from-the-lens-of-shared-memory/">link</a></span>
-  </li>
-
-</ol>
+  <h3 class="year">PhD thesis</h3>
+  <ol class="pubs">
+    <li data-first>
+      <span class="title">Designing the Replication Layer of a General-Purpose Datacenter Key-Value Store</span>
+      <span class="authors"><b>Vasilis Gavrielatos</b></span>
+      <span class="venue">PhD thesis</span>
+      <span class="links"><a href="files/thesis.pdf">pdf</a></span>
+    </li>
+  </ol>
 </section>
 
-<section>
-<h2>Service</h2>
-<p>Program committee: PaPoC 2023, ASPLOS 2023, ASPLOS 2024</p>
+<!-- ================= CODE ================= -->
+<section class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+  <h2>Open-source systems</h2>
+  <div class="repos">
+    <a class="repo card" href="https://github.com/vasigavr1/Odyssey">
+      <strong>Odyssey</strong>
+      <span>RDMA framework for building and evaluating strongly-consistent replication protocols.</span>
+      <small>EuroSys '21 &rarr;</small>
+    </a>
+    <a class="repo card" href="https://github.com/vasigavr1/Hermes">
+      <strong>Hermes</strong>
+      <span>Fast, fault-tolerant and linearizable replication protocol.</span>
+      <small>ASPLOS '20 &rarr;</small>
+    </a>
+    <a class="repo card" href="https://github.com/vasigavr1/Kite">
+      <strong>Kite</strong>
+      <span>Efficient and available release consistency for the datacenter.</span>
+      <small>PPoPP '20 &rarr;</small>
+    </a>
+    <a class="repo card" href="https://github.com/vasigavr1/ccKVS">
+      <strong>ccKVS</strong>
+      <span>Scale-out ccNUMA key-value store that exploits skew with strongly consistent caching.</span>
+      <small>EuroSys '18 &rarr;</small>
+    </a>
+  </div>
+  <p>More on <a href="https://github.com/vasigavr1">GitHub</a>.</p>
 </section>
-
-<footer>&copy; 2026 Vasilis Gavrielatos</footer>
 
 </main>
+
+<footer>
+  <div class="wrap">&copy; Vasilis Gavrielatos</div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* ---- theme toggle ---- */
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  document.querySelector('.theme-toggle').addEventListener('click', function () {
+    var current = root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    var next = current === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  });
+
+  /* ---- tabs (hash-based, so links and back/forward work) ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+
+  function show(id, focusTab) {
+    id = 'panel-' + id;
+    if (!panels.some(function (p) { return p.id === id; })) id = panels[0].id;
+    tabs.forEach(function (t, i) {
+      var on = panels[i].id === id;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+      if (on && focusTab) t.focus();
+    });
+  }
+
+  // Switch tabs without the browser jumping to the anchor.
+  function go(id) {
+    if (location.hash.slice(1) !== id) history.pushState(null, '', '#' + id);
+    show(id);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    if (!panels.some(function (p) { return p.id === 'panel-' + id; })) return;
+    a.addEventListener('click', function (e) { e.preventDefault(); go(id); });
+  });
+  window.addEventListener('popstate', function () { show(location.hash.slice(1)); });
+  tabs.forEach(function (t, i) {
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var next = tabs[(i + d + tabs.length) % tabs.length];
+      go(next.getAttribute('aria-controls').replace('panel-', ''));
+      next.focus();
+    });
+  });
+  show(location.hash.slice(1));
+
+  /* ---- publication filters ---- */
+  var chips = document.querySelectorAll('.chip');
+  var items = document.querySelectorAll('#panel-publications .pubs li');
+  var count = document.querySelector('.count');
+
+  function filter(kind) {
+    var n = 0;
+    items.forEach(function (li) {
+      var ok = kind === 'all' || li.hasAttribute('data-' + kind);
+      li.hidden = !ok;
+      if (ok) n++;
+    });
+    // hide year headings whose lists are now empty
+    document.querySelectorAll('#panel-publications .pubs').forEach(function (ol) {
+      var any = ol.querySelector('li:not([hidden])');
+      ol.hidden = !any;
+      ol.previousElementSibling.hidden = !any;
+    });
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.filter === kind); });
+    count.textContent = n + (n === 1 ? ' publication' : ' publications');
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () { filter(c.dataset.filter); });
+  });
+  filter('all');
+})();
+</script>
 </body>
 </html>
