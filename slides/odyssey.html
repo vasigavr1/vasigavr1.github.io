@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odyssey: The Impact of Modern Hardware on Strongly-Consistent Replication Protocols</title>
+<!--
+  Self-contained slide deck. No external dependencies, no build step.
+  Navigation: → / Space / PageDown / click = next step
+              ← / PageUp / Backspace       = previous step
+              Home / End                   = first / last slide
+              F = fullscreen,  P = print/PDF (all builds expanded)
+  URL hash #slide.step deep-links (e.g. #12.2).
+-->
+<style>
+:root{
+  --bg:#fbfaf7; --ink:#1c1f26; --muted:#8a8f99; --faint:#c9ccd2; --line:#2b2f38;
+  --blue:#3f74e6; --blue-soft:#dbe5fb; --red:#d4372c; --red-soft:#fbe3e0;
+  --green:#2f8f4e; --panel:#f1efe9;
+  --font: "Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --mono: "JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20232a;overflow:hidden;font-family:var(--font);color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);padding:56px 72px;display:none;overflow:hidden}
+.slide.active{display:block}
+h1{font-weight:600;font-size:40px;line-height:1.2;margin:0;letter-spacing:-.01em}
+h2{font-weight:500;font-size:34px;margin:0 0 28px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:22px;margin:0 0 12px}
+p,li{font-size:22px;line-height:1.45}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.red{color:var(--red)} .green{color:var(--green)} .blue{color:var(--blue)}
+.u{text-decoration:underline;text-underline-offset:4px}
+.mono{font-family:var(--mono)}
+
+/* builds */
+[data-f]{transition:opacity .35s ease, transform .35s ease}
+.hidden{opacity:0 !important;pointer-events:none}
+.gone{display:none !important}
+[data-dim]{transition:opacity .35s}
+.dim{opacity:.22}
+.callout{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;background:var(--panel);
+  border-radius:14px;padding:18px 40px;font-size:26px;color:var(--red);white-space:nowrap;
+  box-shadow:0 1px 0 rgba(0,0,0,.04)}
+
+/* chrome */
+#bar{position:absolute;left:0;bottom:0;height:4px;background:var(--blue);transition:width .3s;z-index:5}
+#num{position:absolute;right:22px;bottom:14px;font-size:13px;color:var(--muted);z-index:5;font-variant-numeric:tabular-nums}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);color:#aab;font:13px var(--font);
+  background:rgba(0,0,0,.45);padding:6px 14px;border-radius:20px;transition:opacity 1s}
+
+/* three-column intro */
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:70px}
+.cols3>div{padding:0 32px;border-left:2px dotted var(--faint)}
+.cols3>div:first-child{border-left:none}
+.cols3 h3{font-weight:500;font-size:26px}
+.cols3 ul{list-style:none;padding:0;margin:0}
+.cols3 li{font-size:21px;line-height:1.7}
+.cols3 li::before{content:"— ";color:var(--muted)}
+
+/* roadmap */
+.road{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:40px}
+.road .step{font-size:34px;display:flex;align-items:center;gap:18px;color:var(--faint);transition:color .3s}
+.road .step.cur{color:var(--ink);font-weight:600}
+.road .arrow{width:14px;height:56px;position:relative}
+.road .arrow::before{content:"";position:absolute;left:5px;top:0;width:4px;height:44px;background:#aab5c8}
+.road .arrow::after{content:"";position:absolute;left:-4px;top:40px;border:11px solid transparent;border-top:14px solid #aab5c8}
+.road svg{opacity:.35}.road .cur svg{opacity:1}
+
+/* taxonomy grid */
+.taxo{display:grid;grid-template-columns:150px 1fr 1fr;grid-template-rows:56px 1fr 1fr;height:560px;margin:0 auto;max-width:1060px}
+.taxo>div{display:flex;align-items:center;justify-content:center;position:relative;transition:opacity .35s}
+.taxo .hc{border-bottom:2px solid var(--line);font-size:22px}
+.taxo .hr{border-right:2px solid var(--line);font-size:22px;text-align:center;line-height:1.2}
+.taxo .cell{border-right:1px solid var(--faint)}
+.taxo .cell.r1{border-bottom:2px solid var(--line)}
+.taxo .cell.c2{border-right:none}
+.taxo.small{height:380px;max-width:860px;grid-template-rows:46px 1fr 1fr;grid-template-columns:120px 1fr 1fr}
+.taxo.small .hc,.taxo.small .hr{font-size:18px}
+.taxo .fade{opacity:.18}
+.proto{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:21px}
+.proto .kids{display:flex;gap:26px;align-items:flex-start}
+.proto .kid{display:flex;flex-direction:column;align-items:center}
+.proto .kid::before{content:"";width:2px;height:22px;background:var(--line);margin-bottom:4px}
+.taxo.small .proto{font-size:16px}
+.taxo.small .proto .kids{gap:16px}
+.pill{border:1.5px solid var(--line);padding:3px 10px;border-radius:4px;background:#fff;font-size:15px}
+
+/* metrics/hypotheses */
+.hyp{display:grid;grid-template-columns:auto auto;justify-content:center;row-gap:30px;column-gap:24px;margin:150px auto 0}
+.hyp .k{text-align:right;color:var(--red);font-size:28px}
+.hyp .v{font-size:28px}
+.hyp .row{display:contents}
+
+/* chart */
+svg text{font-family:var(--font)}
+.bar{fill:var(--blue);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1), fill .3s}
+.slide.active .bar{transform:scaleY(1)}
+.bar.hl{fill:var(--red)}
+.charts{display:flex;justify-content:center;gap:40px;align-items:flex-end}
+.ctitle{font-size:22px;text-align:center;margin-bottom:6px}
+
+/* sequence diagrams */
+.seq line.lane{stroke:var(--line);stroke-width:1.3}
+.seq .msg{stroke:var(--ink);stroke-width:1.2;fill:none}
+.seq .msg.ack{stroke:#555}
+.seq .ghost{opacity:.18}
+.seq .lbl{font-size:15px;fill:var(--ink)}
+.seq .phase{font-size:15px;fill:var(--ink)}
+.seq .strike{text-decoration:line-through}
+
+/* misc */
+.box{border:1.5px solid var(--line);border-radius:10px;padding:16px 22px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.problems{display:grid;grid-template-columns:420px 1fr;row-gap:26px;margin:90px 0 0 110px}
+.problems div{font-size:26px}
+.take ol{padding-left:28px;margin:0}
+.take ol>li{font-size:23px;margin-bottom:14px}
+.take ul{margin:4px 0 0;padding-left:26px}
+.take ul li{font-size:20px;line-height:1.5}
+.take ul ul li{font-size:19px}
+pre.code{font-family:var(--mono);font-size:19px;line-height:1.5;background:#fff;border:1px solid var(--faint);border-radius:10px;padding:22px 28px;margin:0}
+pre.code .k{color:#7b3fbf} pre.code .fn{color:var(--blue)} pre.code .c{color:var(--red)}
+.tag{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:10px}
+.prog .box h3{font-size:20px;border-bottom:1px solid var(--faint);padding-bottom:8px}
+.prog ul{margin:0;padding-left:20px}
+.prog li{font-size:16.5px;line-height:1.55}
+.prog li.sub{list-style:circle;margin-left:18px}
+.vision ul{margin:0;padding-left:24px}
+.vision>ul>li{font-size:21px;margin-top:6px}
+.vision ul ul li{font-size:17px;line-height:1.4;color:#444}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;display:block}
+  #deck{transform:none !important;width:auto;height:auto}
+  .slide{display:block !important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page}
+  .hidden{opacity:1 !important}
+  .gone{display:none !important}
+  .bar{transform:scaleY(1) !important;transition:none}
+  #bar,#num,#hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<!-- ===================== 1. TITLE ===================== -->
+<section class="slide">
+  <div class="center" style="margin-top:110px">
+    <h1>Odyssey: The Impact of Modern Hardware on<br>Strongly-Consistent Replication Protocols</h1>
+    <p style="font-size:24px;margin-top:22px">Vasilis Gavrielatos, Antonios Katsarakis, Vijay Nagarajan</p>
+    <div class="ship" style="margin-top:30px"></div>
+  </div>
+  <p class="muted" style="position:absolute;left:72px;bottom:40px;font-size:16px">Thanks to: Huawei</p>
+</section>
+
+<!-- ===================== 2. CONTEXT ===================== -->
+<section class="slide">
+  <div class="cols3">
+    <div data-dim="1"><h3>Problem</h3><ul>
+      <li>Replication protocols</li><li>Strong consistency</li><li>Replicated KVS</li><li>Read/Write API</li><li>Datacenter</li></ul></div>
+    <div data-f="1" data-dim="2"><h3>Modern Hardware</h3><ul>
+      <li>Manycore</li><li>Big Memories</li><li>Fast Networks</li></ul></div>
+    <div data-f="2"><h3>Metrics</h3><ul>
+      <li>Work-per-request ratio</li><li>Load balance</li><li>Thread-scalability</li></ul></div>
+  </div>
+  <div class="callout" data-f="3" data-until="3"><span class="u">Claim</span>: Outdated assumptions ⇒ Unknown Performance</div>
+  <div class="callout" data-f="4"><span class="u">Goal</span>: Characterize the design space</div>
+</section>
+
+<!-- ===================== 3. ROADMAP (framework) ===================== -->
+<section class="slide"><div class="road" data-current="0"></div></section>
+<section class="slide"><div class="road" data-current="1"></div></section>
+
+<!-- ===================== 4. FRAMEWORK ===================== -->
+<section class="slide">
+  <h2 class="center">Odyssey Framework</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:20px">
+    <div>
+      <p style="margin:0 0 14px"><span class="u">Developer</span>: only codes protocol actions</p>
+      <p data-f="1" style="margin:0"><span class="u">Odyssey</span>: RDMA, threading, KVS, API …</p>
+    </div>
+    <svg viewBox="0 0 460 330" width="460" height="330">
+      <g>
+        <rect x="20" y="10" width="420" height="60" rx="8" fill="#fff" stroke="#d4372c" stroke-width="2"/>
+        <text x="230" y="46" text-anchor="middle" font-size="19" fill="#d4372c">Protocol actions (developer)</text>
+      </g>
+      <g data-f="1">
+        <rect x="20" y="86" width="420" height="50" rx="8" fill="#dbe5fb" stroke="#3f74e6"/>
+        <text x="230" y="117" text-anchor="middle" font-size="17">Client API · sessions</text>
+        <rect x="20" y="146" width="205" height="50" rx="8" fill="#dbe5fb" stroke="#3f74e6"/>
+        <text x="122" y="177" text-anchor="middle" font-size="17">KVS</text>
+        <rect x="235" y="146" width="205" height="50" rx="8" fill="#dbe5fb" stroke="#3f74e6"/>
+        <text x="337" y="177" text-anchor="middle" font-size="17">Threading</text>
+        <rect x="20" y="206" width="420" height="50" rx="8" fill="#dbe5fb" stroke="#3f74e6"/>
+        <text x="230" y="237" text-anchor="middle" font-size="17">RDMA networking · batching · multicast</text>
+        <text x="230" y="290" text-anchor="middle" font-size="15" fill="#8a8f99">provided by Odyssey</text>
+      </g>
+    </svg>
+  </div>
+  <div data-f="2" style="display:flex;justify-content:center;gap:200px;margin-top:20px">
+    <div class="center"><div style="font-size:40px;color:#aab5c8">↙</div><p style="margin:0">Very fast development</p></div>
+    <div class="center"><div style="font-size:40px;color:#aab5c8">↘</div><p style="margin:0">Apples-to-apples comparison</p></div>
+  </div>
+</section>
+
+<section class="slide"><div class="road" data-current="0" data-bold="1"></div></section>
+
+<!-- ===================== 5. TAXONOMY ===================== -->
+<section class="slide">
+  <div class="taxo" id="taxo-axes" style="margin-top:10px">
+    <div></div><div class="hc">Total Order</div><div class="hc">Per-key Order</div>
+    <div class="hr">Leader-<br>based</div>
+    <div class="cell r1" data-f="1"><svg class="mini" data-kind="leader" data-order="total" viewBox="0 0 360 210" width="360" height="210"></svg></div>
+    <div class="cell r1 c2" data-f="1"><svg class="mini" data-kind="leader" data-order="perkey" viewBox="0 0 360 210" width="360" height="210"></svg></div>
+    <div class="hr">Decentra-<br>lized</div>
+    <div class="cell" data-f="2"><svg class="mini" data-kind="node" data-order="total" viewBox="0 0 360 210" width="360" height="210"></svg></div>
+    <div class="cell c2" data-f="2"><svg class="mini" data-kind="node" data-order="perkey" viewBox="0 0 360 210" width="360" height="210"></svg></div>
+  </div>
+  <p class="muted center" data-f="3" style="position:absolute;left:0;right:0;bottom:6px;font-size:18px">
+    Total order: every replica applies W<sub>x</sub>, W<sub>y</sub> in the same order · Per-key order: only writes to the same key are ordered</p>
+</section>
+
+<section class="slide">
+  <div class="taxo" data-taxo="full" style="margin-top:20px"></div>
+</section>
+
+<section class="slide"><div class="road" data-current="2"></div></section>
+
+<!-- ===================== 6. METRICS → HYPOTHESES ===================== -->
+<section class="slide">
+  <div class="hyp">
+    <div class="k" data-f="1">Total order hurts</div><div class="v">Thread scalability</div>
+    <div class="k" data-f="1">Leader jeopardizes</div><div class="v">Load Balance</div>
+    <div class="k" data-f="1">Decentral &amp; per-key increase</div><div class="v">Work-per-request ratio</div>
+  </div>
+</section>
+
+<!-- ===================== 7. TOTAL ORDER ===================== -->
+<section class="slide">
+  <div class="hyp" data-focus="0"></div>
+</section>
+<section class="slide">
+  <div class="taxo small" data-taxo="full" data-focus="LT,DT" style="margin-top:110px"></div>
+</section>
+<section class="slide">
+  <h2>Total order &amp; thread scalability</h2>
+  <div class="charts">
+    <div><div class="ctitle">Single-threaded</div><svg class="chart" data-chart="to-st"></svg></div>
+    <div data-f="1"><div class="ctitle">Multi-threaded</div><svg class="chart" data-chart="to-mt"></svg></div>
+  </div>
+  <p class="muted center" data-f="1" style="font-size:18px;margin-top:14px">Million writes per second, 5 replicas. Single-threaded, total order looks great; with many threads, CP (per-key) wins.</p>
+</section>
+<section class="slide">
+  <h2>ZAB / MP: adding threads does not help</h2>
+  <div class="center"><svg class="chart" data-chart="scaling"></svg></div>
+</section>
+<section class="slide">
+  <h2>Why? Workers share one KVS</h2>
+  <svg id="kvsdiag" viewBox="0 0 1170 470" width="1136" height="456" style="display:block;margin:0 auto"></svg>
+  <div class="callout" data-f="3">Total-order should be avoided</div>
+</section>
+
+<!-- ===================== 8. LEADER / LOAD BALANCE ===================== -->
+<section class="slide"><div class="hyp" data-focus="1"></div></section>
+<section class="slide">
+  <div class="taxo small" data-taxo="full" data-focus="LT,LP" style="margin-top:110px"></div>
+</section>
+<section class="slide">
+  <h2>Leaders &amp; load balance</h2>
+  <div class="charts">
+    <div><div class="ctitle">Single-threaded</div><svg class="chart" data-chart="ld-st"></svg></div>
+    <div data-f="1"><div class="ctitle">Multi-threaded</div><svg class="chart" data-chart="ld-mt"></svg></div>
+  </div>
+  <div class="callout" data-f="2">Bottleneck: Leader Send Bandwidth</div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">CHT</h2>
+  <svg class="seq" data-seq="cht" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <p class="center" data-f="4" style="font-size:20px">The leader sends 2·(n−1) messages per write; each follower sends one.</p>
+</section>
+<section class="slide">
+  <h2>Removing the send bottleneck with hardware multicast</h2>
+  <div class="center"><svg class="chart" data-chart="mcast"></svg></div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-top:120px">Two Protocol-level Solutions</h2>
+  <ol style="width:520px;margin:30px auto"><li style="font-size:26px">Multiple Leaders</li><li style="font-size:26px">Chain instead of broadcast</li></ol>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">1. Multiple Leaders</h2>
+  <svg class="seq" data-seq="multi" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <p class="center" data-f="2" style="font-size:20px">Each leader owns a key range, so the send load is spread across all nodes.</p>
+</section>
+<section class="slide">
+  <h2>Multiple leaders</h2>
+  <div class="center"><svg class="chart" data-chart="multildr"></svg></div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">2. Chains instead of Broadcast</h2>
+  <svg class="seq" data-seq="chain" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <p class="center" data-f="3" style="font-size:20px">CRAQ: every node sends one message per write; the head no longer fans out.</p>
+</section>
+<section class="slide">
+  <h2>Chains</h2>
+  <div class="center"><svg class="chart" data-chart="chain"></svg></div>
+  <div class="callout" data-f="1">Leader-based can achieve Load Balance</div>
+</section>
+
+<!-- ===================== 9. WORK PER REQUEST ===================== -->
+<section class="slide"><div class="hyp" data-focus="2"></div></section>
+<section class="slide">
+  <div class="taxo small" data-taxo="full" data-focus="DP" style="margin-top:110px"></div>
+</section>
+<section class="slide">
+  <h2>Work-per-request ratio</h2>
+  <div class="charts">
+    <div><div class="ctitle">Single-threaded</div><svg class="chart" data-chart="wpr-st"></svg></div>
+    <div data-f="1"><div class="ctitle">Multi-threaded</div><svg class="chart" data-chart="wpr-mt"></svg></div>
+  </div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">Classic Paxos (CP)</h2>
+  <svg class="seq" data-seq="cp" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <div class="callout" data-f="7">Cost of consensus</div>
+</section>
+<section class="slide">
+  <div class="taxo small" data-taxo="full" data-focus="DP" style="margin-top:110px"></div>
+</section>
+
+<section class="slide">
+  <h2 class="center">Problem</h2>
+  <div class="problems" data-prob="0"></div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">All-aboard Paxos</h2>
+  <svg class="seq" data-seq="aa" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <p class="center" data-f="4" style="font-size:20px">Speculate that there is no conflict: skip the propose round.</p>
+</section>
+<section class="slide">
+  <h2>All-aboard</h2>
+  <div class="center"><svg class="chart" data-chart="aa"></svg></div>
+  <div class="callout" data-f="1">Best performance for constant availability</div>
+</section>
+
+<section class="slide">
+  <h2 class="center">Problem</h2>
+  <div class="problems" data-prob="1"></div>
+</section>
+<section class="slide">
+  <h2 class="center" style="margin-bottom:6px">Hermes</h2>
+  <svg class="seq" data-seq="hermes" viewBox="0 0 1140 380" width="1140" height="380"></svg>
+  <p class="center" data-f="4" style="font-size:20px">Any node coordinates its own writes; assumes all nodes are reachable.</p>
+</section>
+<section class="slide">
+  <h2>Hermes</h2>
+  <div class="center"><svg class="chart" data-chart="hermes"></svg></div>
+  <div class="callout" data-f="1">Best performance sacrificing availability</div>
+</section>
+
+<section class="slide">
+  <h2 class="center">Problem</h2>
+  <div class="problems" data-prob="2"></div>
+</section>
+<section class="slide">
+  <h2>ABD</h2>
+  <div class="center"><svg class="chart" data-chart="abd"></svg></div>
+  <div class="callout" data-f="1">Best performance with constant availability sacrificing RMWs</div>
+</section>
+
+<!-- ===================== 10. TAKEAWAYS ===================== -->
+<section class="slide take">
+  <h2 class="center">Takeaways</h2>
+  <ol>
+    <li data-dim="1">Total order is not thread-scalable (MP, ZAB, Derecho)
+      <ul><li>Only one thread can write to the KVS at a time</li></ul></li>
+    <li data-f="1" data-dim="2">Leaders can be bottlenecked by send bandwidth (CHT)
+      <ul><li>Solutions:<ul><li>Multiple-leaders (CHT-multi-ldr)</li><li>Chains (CRAQ)</li><li>Hardware multicast (CHT-mcast)</li></ul></li></ul></li>
+    <li data-f="2">RMWs with constant availability increase work-per-request ratio (CP)
+      <ul><li>We can speculate (All-aboard)</li><li>Sacrifice Availability (Hermes)</li><li>Downgrade to plain writes (ABD)</li></ul></li>
+  </ol>
+</section>
+
+<section class="slide take">
+  <h2 class="center">Odyssey Summary</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center">
+    <ol>
+      <li>Taxonomy<ul><li>Structure to the design space</li></ul></li>
+      <li>Odyssey framework<ul><li>Fast development &amp; deployment of protocols/systems</li><li>Apples-to-apples comparison</li></ul></li>
+      <li>Design space characterization<ul><li>Total-order is not thread-scalable</li><li>Leaders can be bottlenecked by send bandwidth</li><li>RMWs with constant availability are expensive</li></ul></li>
+    </ol>
+    <div class="taxo small" data-taxo="full" style="height:360px;grid-template-columns:90px 1fr 1fr"></div>
+  </div>
+</section>
+
+<!-- ===================== BACKUP ===================== -->
+<section class="slide">
+  <h1 class="center" style="margin-top:290px;font-weight:400">Backup Slides</h1>
+</section>
+
+<section class="slide">
+  <span class="tag">Backup</span>
+  <h2>Example: Hermes in Odyssey</h2>
+<pre class="code"><span class="k">inline void</span> <span class="fn">hr_worker</span>(od_context_t *od_ctx)
+{
+  <span class="k">while</span>(true) {
+    <span class="fn">hr_get_requests</span>(od_ctx);
+    <span class="fn">od_send_broadcasts</span>(od_ctx, INVALIDATIONS);
+    <span class="fn">od_poll_incoming_messages</span>(od_ctx, INVALIDATIONS);
+    <span class="fn">od_send_acks</span>(od_ctx, ACKS);
+    <span class="fn">od_poll_incoming_messages</span>(od_ctx, ACKS);
+    <span class="fn">od_send_broadcasts</span>(od_ctx, COMMITS);
+    <span class="fn">od_poll_incoming_messages</span>(od_ctx, COMMITS);
+    <span class="fn">hr_commit_writes</span>(od_ctx);
+  }
+}</pre>
+  <p class="muted" style="font-size:18px">Protocol-specific code is prefixed <span class="mono">hr_</span>; everything prefixed <span class="mono">od_</span> is provided by Odyssey.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Backup</span>
+  <h2>MP / ZAB and Derecho</h2>
+  <div class="two">
+    <div><div class="ctitle">MP / ZAB</div><svg class="seq" data-seq="zab" viewBox="0 0 1140 380" width="540" height="180"></svg></div>
+    <div><div class="ctitle">Derecho</div><svg class="seq" data-seq="derecho" viewBox="0 0 1140 380" width="540" height="180"></svg></div>
+  </div>
+  <p class="muted" style="font-size:18px;margin-top:30px">Same message pattern as CHT, but writes are applied in a single total order across all keys.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Backup</span>
+  <h2>Hardware multicast</h2>
+  <svg viewBox="0 0 1100 420" width="1100" height="420" id="mcastdiag" style="display:block;margin:0 auto"></svg>
+</section>
+
+<section class="slide">
+  <span class="tag">Backup</span>
+  <h2>System model</h2>
+  <div class="two" style="align-items:start">
+    <div>
+      <p><b>Session</b> → Application (thread)</p>
+      <p><b>Client thread</b> → Executes code from multiple sessions</p>
+      <p><b>Worker thread</b> → Executes operations</p>
+    </div>
+    <svg viewBox="0 0 520 440" width="520" height="440">
+      <rect x="10" y="10" width="500" height="420" rx="10" fill="#fff" stroke="#2b2f38" stroke-dasharray="5 4"/>
+      <text x="260" y="40" text-anchor="middle" font-size="18" font-weight="600">An Odyssey server</text>
+      <g font-size="15">
+        <rect x="40" y="60" width="440" height="70" rx="8" fill="#fbe3e0" stroke="#d4372c"/>
+        <text x="260" y="90" text-anchor="middle">M client threads</text>
+        <text x="260" y="114" text-anchor="middle" fill="#555">S/M sessions per client thread · one ROB per session</text>
+        <path d="M260 132 v26" stroke="#2b2f38" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="40" y="162" width="440" height="70" rx="8" fill="#dbe5fb" stroke="#3f74e6"/>
+        <text x="260" y="192" text-anchor="middle">N worker threads</text>
+        <text x="260" y="216" text-anchor="middle" fill="#555">S/N sessions per worker thread</text>
+        <path d="M180 234 v30" stroke="#2b2f38" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M340 234 v30" stroke="#2b2f38" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="40" y="268" width="210" height="60" rx="8" fill="#fff" stroke="#2b2f38"/>
+        <text x="145" y="304" text-anchor="middle">KVS</text>
+        <rect x="270" y="268" width="210" height="60" rx="8" fill="#fff" stroke="#2b2f38"/>
+        <text x="375" y="304" text-anchor="middle">NIC (RDMA)</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="tag">Backup</span>
+  <h2>What the Odyssey programmer does not have to write</h2>
+  <div class="prog">
+    <div class="box"><h3>Initialization</h3><ul>
+      <li>Spawn &amp; pin workers</li><li>Set up RDMA &amp; connect machines</li><li>Set up KVS</li><li>Worker loop</li></ul></div>
+    <div class="box"><h3>Networking</h3><ul>
+      <li>Send/Receive messages</li><li>Batch outbound messages</li><li>Smart acks/commits</li><li>RDMA optimizations</li>
+      <li class="sub">RDMA multicast</li><li class="sub">Doorbell batching, inlining etc.</li>
+      <li>Message types</li><li>Handlers</li><li class="sub">Sending/receiving</li><li class="sub">Batching</li></ul></div>
+    <div class="box"><h3>KVS</h3><ul>
+      <li>Default read/write functionality</li><li>Seqlocks</li><li>Per-key metadata</li><li>Handlers to access the KVS</li></ul></div>
+  </div>
+</section>
+
+<section class="slide vision">
+  <span class="tag">Backup</span>
+  <h2 style="margin-bottom:12px">Challenges &amp; Vision</h2>
+  <div class="two" style="gap:30px">
+  <ul>
+    <li>Consistency<ul><li>Caching introduces more replication</li><li>How to maintain the guarantees?</li><li>Should new guarantees be explored?</li></ul></li>
+    <li>Hardware-software co-design<ul><li>Smart NICs/switches</li><li>E.g. FPGAs must collaborate with processors ⇒ custom data structures</li><li>What operations should be supported</li></ul></li>
+    <li>Security<ul><li>Use of TEEs &amp; interplay with consistency</li></ul></li>
+  </ul>
+  <ul>
+    <li>Disaggregation<ul><li>With RDMA, SmartNICs, NVMs, what is the best that can be done?</li><li>Data structures</li><li>Sharing?</li></ul></li>
+    <li>Programming model for the “middleware”<ul><li>Some services are commonly used (e.g. ZooKeeper)</li><li>What extensions to their API can we support? (e.g. STL?)</li></ul></li>
+  </ul>
+  </div>
+</section>
+
+</div>
+<div id="bar"></div>
+</div>
+<div id="num"></div>
+<div id="hint">→ / space to advance · ← back · F fullscreen</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const C={ink:'#1c1f26',muted:'#8a8f99',faint:'#c9ccd2',blue:'#3f74e6',red:'#d4372c',line:'#2b2f38'};
+
+/* ---------- original ship illustration ---------- */
+const SHIP=`<svg viewBox="0 0 160 110" width="150" height="104">
+ <path d="M10 70 Q80 98 150 66 L140 80 Q80 104 20 82 Z" fill="#7a4a2b" stroke="#3b2414" stroke-width="2"/>
+ <path d="M150 66 q8 -10 4 -22" fill="none" stroke="#3b2414" stroke-width="3"/>
+ <line x1="80" y1="74" x2="80" y2="10" stroke="#3b2414" stroke-width="3"/>
+ <line x1="48" y1="18" x2="112" y2="18" stroke="#3b2414" stroke-width="2.5"/>
+ <path d="M50 19 Q80 30 110 19 L106 60 Q80 66 54 60 Z" fill="#f2ead8" stroke="#3b2414" stroke-width="1.5"/>
+ <g stroke="#b88a5a" stroke-width="1.6"><path d="M56 22v36M66 24v38M76 25v38M86 25v38M96 24v38M104 22v36"/></g>
+ <g stroke="#3b2414" stroke-width="1.6">${[30,45,60,75,90,105,120].map(x=>`<line x1="${x}" y1="82" x2="${x-10}" y2="100"/>`).join('')}</g>
+ <path d="M0 100 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#3f74e6" stroke-width="2"/>
+</svg>`;
+document.querySelectorAll('.ship').forEach(e=>e.innerHTML=SHIP);
+
+/* ---------- roadmap ---------- */
+const TAXO_ICON=`<svg width="56" height="34" viewBox="0 0 56 34"><rect x="1" y="1" width="54" height="32" fill="#fff" stroke="#888"/><path d="M28 1v32M1 17h54" stroke="#888"/></svg>`;
+const CHART_ICON=`<svg width="50" height="34" viewBox="0 0 50 34">${[3,5,7,9,12,16,21,27,32].map((h,i)=>`<rect x="${2+i*5.2}" y="${33-h}" width="3.6" height="${h}" fill="#3f74e6"/>`).join('')}</svg>`;
+const SHIP_ICON=SHIP.replace('width="150" height="104"','width="58" height="40"');
+document.querySelectorAll('.road').forEach(r=>{
+  const cur=+r.dataset.current;
+  const items=[['Taxonomy',TAXO_ICON],['Odyssey Framework',SHIP_ICON],['Design Space Characterization',CHART_ICON]];
+  r.innerHTML=items.map((it,i)=>`${i?'<div class="arrow"></div>':''}<div class="step ${i===cur?'cur':''}">${it[0]} ${it[1]}</div>`).join('');
+});
+
+/* ---------- hypotheses with focus ---------- */
+const HYP=[['Total order hurts','Thread scalability'],['Leader jeopardizes','Load Balance'],['Decentral &amp; per-key increase','Work-per-request ratio']];
+document.querySelectorAll('.hyp[data-focus]').forEach(h=>{
+  const f=+h.dataset.focus;
+  h.innerHTML=HYP.map((x,i)=>`<div class="k" style="opacity:${i===f?1:.25}">${x[0]}</div><div class="v" style="opacity:${i===f?1:.25}">${x[1]}</div>`).join('');
+});
+
+/* ---------- taxonomy mini diagrams ---------- */
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)if(attrs[k]!==undefined)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function boxNode(svg,x,y,label){el('rect',{x:x-42,y:y-15,width:84,height:30,fill:'#fff',stroke:C.line,'stroke-width':1.4},svg);el('text',{x,y:y+5,'text-anchor':'middle','font-size':14},svg,label);}
+function order(svg,x,y,a,b,f){const g=el('g',{'data-f':f},svg);
+  [[a,0],[b,1]].forEach(([t,i])=>{el('rect',{x:x-38+i*38,y:y-11,width:36,height:22,fill:'#fff',stroke:C.line},g);el('text',{x:x-20+i*38,y:y+5,'text-anchor':'middle','font-size':13},g,t);});}
+document.querySelectorAll('svg.mini').forEach(svg=>{
+  const leader=svg.dataset.kind==='leader', total=svg.dataset.order==='total';
+  const top=[180,70], l=[100,150], r=[260,150];
+  [[top,l],[top,r]].forEach(([a,b])=>el('line',{x1:a[0],y1:a[1]+15,x2:b[0],y2:b[1]-15,stroke:C.line,'stroke-width':1.4},svg));
+  if(!leader){el('line',{x1:l[0]+42,y1:l[1]-4,x2:r[0]-42,y2:r[1]-4,stroke:C.line},svg);el('line',{x1:l[0]+42,y1:l[1]+4,x2:r[0]-42,y2:r[1]+4,stroke:C.line},svg);
+    el('line',{x1:top[0]-12,y1:top[1]+15,x2:l[0]+20,y2:l[1]-15,stroke:C.line},svg);el('line',{x1:top[0]+12,y1:top[1]+15,x2:r[0]-20,y2:r[1]-15,stroke:C.line},svg);}
+  boxNode(svg,top[0],top[1],leader?'Leader':'Node');
+  boxNode(svg,l[0],l[1],leader?'Follower':'Node');
+  boxNode(svg,r[0],r[1],leader?'Follower':'Node');
+  const st=total?3:4;
+  const W=['W','W'];
+  const sub=s=>s; // plain text
+  order(svg,top[0],top[1]-30,'Wx','Wy',st);
+  order(svg,l[0],l[1]+32,total?'Wx':'Wy',total?'Wy':'Wx',st);
+  order(svg,r[0],r[1]+32,'Wx','Wy',st);
+});
+
+/* ---------- taxonomy with protocols ---------- */
+const CELLS={
+  LT:`<div class="proto">Multi-Paxos (MP)<div class="kids"><div class="kid">ZAB</div></div></div>`,
+  LP:`<div class="proto">CHT<div class="kids"><div class="kid">CRAQ</div><div class="kid">multi-ldr CHT</div></div></div>`,
+  DT:`<div class="proto">Derecho</div>`,
+  DP:`<div class="proto">Classic Paxos (CP)<div class="kids"><div class="kid">ABD</div><div class="kid">Hermes</div><div class="kid">All-aboard<br>Paxos</div></div></div>`
+};
+document.querySelectorAll('[data-taxo]').forEach(t=>{
+  const focus=t.dataset.focus?t.dataset.focus.split(','):null;
+  const fd=k=>focus&&!focus.includes(k)?'fade':'';
+  t.innerHTML=`<div></div><div class="hc">Total Order</div><div class="hc">Per-key Order</div>
+   <div class="hr">Leader-<br>based</div><div class="cell r1 ${fd('LT')}">${CELLS.LT}</div><div class="cell r1 c2 ${fd('LP')}">${CELLS.LP}</div>
+   <div class="hr">Decentra-<br>lized</div><div class="cell ${fd('DT')}">${CELLS.DT}</div><div class="cell c2 ${fd('DP')}">${CELLS.DP}</div>`;
+});
+
+/* ---------- problem table ---------- */
+const PROB=[['Concurrent conflicting writes','All-aboard: ','speculate no-conflict'],
+            ['Cannot reach all nodes','Hermes: ','all nodes are reachable'],
+            ['Conditional writes (RMWs)','ABD: ','only plain writes']];
+document.querySelectorAll('.problems').forEach(p=>{
+  const k=+p.dataset.prob;
+  p.innerHTML=PROB.map((r,i)=>{
+    const left=`<div class="${i===k?'red':''}">${r[0]}</div>`;
+    let right='<div></div>';
+    if(i<k) right=`<div>${r[1]}${r[2]}</div>`;
+    if(i===k) right=`<div data-f="1"><span class="green">${r[1]}${r[2]}</span></div>`;
+    return left+right;
+  }).join('');
+});
+
+/* ---------- bar charts ---------- */
+const D={
+  'to-st':{d:[['CP',2.6],['ZAB/MP',6.2],['Derecho',7.5]],max:8,step:2},
+  'to-mt':{d:[['ZAB/MP',14],['Derecho',16.6],['CP',27]],max:30,step:10},
+  'ld-st':{d:[['ZAB / MP',6.2],['CHT',7.7],['Hermes',10.2]],max:12,step:2},
+  'ld-mt':{d:[['ZAB / MP',14],['CHT',28],['Hermes',89]],max:100,step:25},
+  'mcast':{d:[['CHT',28],['CHT-mcast',85],['Hermes',89]],max:100,step:25,w:620,h:400,gap:{from:0,to:1,f:1}},
+  'multildr':{d:[['CHT',28],['CHT-multi-ldr',76],['CHT-mcast',85]],max:100,step:25,w:620,h:400},
+  'chain':{d:[['CHT',28],['CRAQ',67],['CHT-multi-ldr',76],['CHT-mcast',85]],max:100,step:25,w:720,h:400},
+  'wpr-st':{d:[['CP',2.6],['CRAQ',5.9],['ZAB / MP',6.2],['Derecho',7.5],['CHT',7.7],['CHT-multi-ldr',9]],max:10,step:2,w:540,arrow:0,small:true},
+  'wpr-mt':{d:[['ZAB/MP',14],['Derecho',16.6],['CP',27],['CHT',28],['CRAQ',67],['CHT-multi-ldr',76]],max:80,step:20,w:540,arrow:2,small:true},
+  'aa':{d:[['ZAB/MP',14],['Derecho',16.6],['CP',27],['CHT',28],['All-Aboard',39],['CRAQ',67],['CHT-multi-ldr',76]],max:80,step:20,w:860,h:420,arrow:4,rot:true},
+  'hermes':{d:[['ZAB/MP',14],['Derecho',16.6],['CP',27],['CHT',28],['All-Aboard',39],['CRAQ',67],['CHT-multi-ldr',76],['Hermes',89]],max:100,step:25,w:920,h:420,arrow:7,rot:true},
+  'abd':{d:[['ZAB/MP',14],['Derecho',16.6],['CP',27],['CHT',28],['All-Aboard',39],['ABD',61],['CRAQ',67],['CHT-multi-ldr',76],['Hermes',89]],max:100,step:25,w:980,h:420,arrow:5,rot:true}
+};
+function barChart(svg,cfg){
+  const W=cfg.w||440,H=cfg.h||cfg.small&&330||360,ml=60,mr=14,mt=34,mb=cfg.rot?92:44;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const pw=W-ml-mr,ph=H-mt-mb,y=v=>mt+ph-v/cfg.max*ph;
+  for(let v=0;v<=cfg.max+1e-9;v+=cfg.step){
+    el('line',{x1:ml,x2:W-mr,y1:y(v),y2:y(v),stroke:v?'#e6e4de':C.line,'stroke-width':v?1:1.3},svg);
+    el('text',{x:ml-10,y:y(v)+5,'text-anchor':'end','font-size':14,fill:C.muted},svg,v);
+  }
+  const t=el('text',{x:16,y:mt+ph/2,'text-anchor':'middle','font-size':14,fill:C.muted,transform:`rotate(-90 16 ${mt+ph/2})`},svg,'Million writes / s');
+  const n=cfg.d.length,slot=pw/n,bw=Math.min(slot*.62,90);
+  cfg.d.forEach(([lab,v],i)=>{
+    const cx=ml+slot*(i+.5),x=cx-bw/2;
+    const r=el('rect',{class:'bar',x,y:y(v),width:bw,height:y(0)-y(v),rx:2},svg);
+    r.style.transitionDelay=(i*60)+'ms';
+    if(cfg.arrow===i){r.setAttribute('data-hl','1');}
+    el('text',{x:cx,y:Math.min(y(v)+22,y(0)-6),'text-anchor':'middle','font-size':cfg.small?13:16,fill:'#fff','font-weight':600},svg,v);
+    if(cfg.rot) el('text',{x:cx+6,y:y(0)+16,'text-anchor':'end','font-size':15,transform:`rotate(-38 ${cx+6} ${y(0)+16})`},svg,lab);
+    else el('text',{x:cx,y:y(0)+22,'text-anchor':'middle','font-size':cfg.small?12.5:15},svg,lab);
+    if(cfg.arrow===i){const ay=y(v)-8;el('path',{d:`M${cx-7} ${ay-40} h14 v22 h8 l-15 18 l-15 -18 h8 z`,fill:C.red_soft||'#fbe3e0',stroke:C.red,'stroke-width':1.5},svg);}
+  });
+  if(cfg.gap){const g=el('g',{'data-f':cfg.gap.f},svg);
+    const v0=cfg.d[cfg.gap.from][1],v1=cfg.d[cfg.gap.to][1],cx=ml+slot*.5+bw/2+18;
+    el('line',{x1:cx,x2:cx,y1:y(v1)+8,y2:y(v0)-8,stroke:C.red,'stroke-width':2,'marker-start':'url(#ahr)','marker-end':'url(#ahr)'},g);
+    el('text',{x:cx+10,y:(y(v0)+y(v1))/2,'font-size':16,fill:C.red},g,'≈3×');}
+}
+document.querySelectorAll('svg.chart').forEach(s=>{const k=s.dataset.chart;if(D[k])barChart(s,D[k]);});
+
+/* line chart: ZAB/MP thread scaling */
+(function(){
+  const svg=document.querySelector('svg[data-chart="scaling"]');
+  const pts=[[1,6.2],[2,9.8],[4,13.8],[6,14],[8,14.1],[10,14.2],[12,10.6],[14,10.2],[16,10],[18,10],[20,10.1],[25,9.6],[30,9.3],[35,9.1]];
+  const W=900,H=450,ml=70,mr=20,mt=30,mb=60,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const x=v=>ml+v/36*pw,y=v=>mt+ph-v/15*ph;
+  [0,5,10,15].forEach(v=>{el('line',{x1:ml,x2:W-mr,y1:y(v),y2:y(v),stroke:v?'#e6e4de':C.line},svg);el('text',{x:ml-10,y:y(v)+5,'text-anchor':'end','font-size':14,fill:C.muted},svg,v);});
+  [5,10,15,20,25,30,35].forEach(v=>el('text',{x:x(v),y:y(0)+22,'text-anchor':'middle','font-size':14,fill:C.muted},svg,v));
+  el('text',{x:ml+pw/2,y:H-10,'text-anchor':'middle','font-size':16},svg,'Thread (worker) count');
+  el('text',{x:20,y:mt+ph/2,'text-anchor':'middle','font-size':14,fill:C.muted,transform:`rotate(-90 20 ${mt+ph/2})`},svg,'Million writes / s');
+  const path=el('path',{d:'M'+pts.map(p=>x(p[0])+' '+y(p[1])).join(' L'),fill:'none',stroke:C.blue,'stroke-width':3},svg);
+  pts.forEach(p=>el('circle',{cx:x(p[0]),cy:y(p[1]),r:4.5,fill:C.blue},svg));
+  el('circle',{cx:ml+20,cy:mt-6,r:6,fill:C.blue},svg);el('text',{x:ml+32,y:mt-1,'font-size':15},svg,'ZAB / MP');
+  const g=el('g',{'data-f':1},svg);
+  el('text',{x:x(10)+12,y:y(14.2)-12,'font-size':16,fill:C.red},g,'peaks at ~14 M/s, then declines');
+})();
+
+/* ---------- KVS worker diagram ---------- */
+(function(){
+  const svg=document.getElementById('kvsdiag');
+  el('rect',{x:150,y:10,width:800,height:440,fill:'none',stroke:C.line,'stroke-dasharray':'4 4'},svg);
+  const ws=[['Worker-0','0 - 99',260],['Worker-1','100 - 199',400],['Worker-2','200 - 299',540],['Worker-i','N - M',830]];
+  ws.forEach(([n,r,x])=>{
+    el('text',{x,y:50,'text-anchor':'middle','font-size':17},svg,n);
+    el('path',{d:`M${x} 62 `+Array.from({length:6},(_,k)=>`q ${k%2?-10:10} 5 0 10`).join(' '),fill:'none',stroke:C.ink,'stroke-width':1.5},svg);
+    el('text',{x,y:146,'text-anchor':'middle','font-size':16,fill:C.muted},svg,r);
+  });
+  el('text',{x:685,y:100,'text-anchor':'middle','font-size':30},svg,'• • •');
+  // KVS cylinder
+  el('path',{d:'M420 330 v60 a130 22 0 0 0 260 0 v-60',fill:'#fff',stroke:C.ink,'stroke-width':1.5},svg);
+  el('ellipse',{cx:550,cy:330,rx:130,ry:22,fill:'#fff',stroke:C.ink,'stroke-width':1.5},svg);
+  el('text',{x:550,y:378,'text-anchor':'middle','font-size':20},svg,'KVS');
+  // step 0: per-key: all workers write concurrently
+  const par=el('g',{'data-until':0},svg);
+  ws.forEach(([,,x])=>el('line',{x1:x,y1:158,x2:550,y2:310,stroke:C.blue,'stroke-width':2.2},par));
+  el('text',{x:968,y:240,'font-size':17,fill:C.blue},par,'Per-key order:');
+  el('text',{x:968,y:262,'font-size':17,fill:C.blue},par,'all workers write');
+  el('text',{x:968,y:284,'font-size':17,fill:C.blue},par,'in parallel');
+  // steps 1..3: total order: one worker at a time
+  [0,1,3].forEach((wi,k)=>{
+    const g=el('g',{'data-f':k+1,'data-until':k<2?k+1:undefined},svg);
+    const x=ws[wi][2];
+    el('line',{x1:x,y1:158,x2:550,y2:310,stroke:C.red,'stroke-width':3},g);
+    el('text',{x:968,y:240,'font-size':17,fill:C.red},g,'Total order:');
+    el('text',{x:968,y:262,'font-size':17,fill:C.red},g,'writes applied in');
+    el('text',{x:968,y:284,'font-size':17,fill:C.red},g,'one global sequence,');
+    el('text',{x:968,y:306,'font-size':17,fill:C.red},g,'one thread at a time');
+  });
+})();
+
+/* ---------- sequence diagrams ---------- */
+function seq(svg,cfg){
+  const left=140,right=1120,top=70,gap=cfg.gap||64,n=cfg.lanes.length;
+  const Y=i=>top+i*gap;
+  cfg.lanes.forEach((l,i)=>{
+    const lines=l.split('|');
+    lines.forEach((t,k)=>el('text',{class:'lbl',x:12,y:Y(i)+5+(k-(lines.length-1)/2)*17},svg,t));
+    el('line',{class:'lane',x1:left,x2:right,y1:Y(i),y2:Y(i)},svg);
+  });
+  (cfg.phases||[]).forEach(p=>{
+    const g=el('g',{'data-f':p.f,class:p.ghost?'ghost':''},svg);
+    const t=el('text',{class:'phase',x:p.x,y:top-16,'text-anchor':'middle'},g,p.label);
+    if(p.strike) t.setAttribute('text-decoration','line-through');
+    (p.msgs||[]).forEach(m=>{
+      el('line',{class:'msg',x1:m[1],y1:Y(m[0]),x2:m[3],y2:Y(m[2]),'marker-end':'url(#ah)'},g);
+    });
+  });
+}
+function bcast(from,x0,x1,to,spread=14){return to.map((t,k)=>[from,x0,t,x1+k*spread]);}
+function gather(froms,x0,to,x1,spread=14){return froms.map((f,k)=>[f,x0+k*spread,to,x1+k*spread*.6]);}
+const F4=[1,2,3,4],ALL5=[0,1,2,3,4];
+function threePhase(coord,others,offset){
+  const o=offset||0;
+  return [
+    {label:'broadcast writes',x:250+o,f:1,msgs:bcast(coord,170+o,270+o,others)},
+    {label:'gather acks',x:450+o,f:2,msgs:gather(others,350+o,coord,470+o)},
+    {label:'broadcast commits',x:660+o,f:3,msgs:bcast(coord,570+o,690+o,others)}];
+}
+function sixPhase(ghost2){
+  const o=[1,2,3,4],c=0,ph=[];
+  const L=['Propose','Replies','Accepts','Replies','Commits','Acks'];
+  let x=160;
+  for(let i=0;i<6;i++){
+    const msgs=i%2===0?bcast(c,x,x+90,o,12):gather(o,x,c,x+90,12);
+    ph.push({label:L[i],x:x+60,f:i+1,msgs,ghost:ghost2&&i<2,strike:ghost2&&i<2});
+    x+=160;
+  }
+  return ph;
+}
+const SEQ={
+  cht:{lanes:['Leader','Follower','Follower','Follower','Follower'],phases:threePhase(0,F4,60)},
+  zab:{lanes:['Leader','Follower','Follower','Follower','Follower'],phases:threePhase(0,F4,60).map(p=>({...p,f:undefined}))},
+  derecho:{lanes:['Node','Node','Node','Node','Node'],phases:threePhase(0,F4,60).map(p=>({...p,f:undefined}))},
+  hermes:{lanes:['Node','Node','Node','Node','Node'],phases:threePhase(0,F4,60)},
+  cp:{lanes:['Node','Node','Node','Node','Node'],phases:sixPhase(false)},
+  aa:{lanes:['Node','Node','Node','Node','Node'],phases:sixPhase(true).map((p,i)=>({...p,f:i<2?undefined:Math.max(1,i-1)}))},
+  multi:{lanes:['Leader-1|0-99','Leader-2|100-199','Leader-3|200-299','Leader-4|300-399','Leader-5|400-499'],phases:[
+    {label:'write key 250',x:280,f:1,msgs:bcast(2,200,300,[0,1,3,4])},
+    {label:'write key 450',x:720,f:2,msgs:bcast(4,640,740,[0,1,2,3])}]},
+  chain:{lanes:['Head|(leader)','Intermediate','Intermediate','Intermediate','Tail'],phases:[
+    {label:'write propagation',x:400,f:1,msgs:[[0,200,1,300],[1,300,2,400],[2,400,3,500],[3,500,4,600]]},
+    {label:'ack propagation',x:820,f:2,msgs:[[4,620,3,720],[3,720,2,820],[2,820,1,920],[1,920,0,1020]]}]}
+};
+SEQ.aa.phases.forEach((p,i)=>{if(i>=2)p.f=i-1;});
+document.querySelectorAll('svg.seq').forEach(s=>seq(s,SEQ[s.dataset.seq]));
+
+/* hardware multicast diagram */
+(function(){
+  const svg=document.getElementById('mcastdiag');
+  function host(x,y,name){el('rect',{x,y,width:220,height:110,rx:8,fill:'#fff',stroke:C.line},svg);
+    el('text',{x:x+110,y:y+28,'text-anchor':'middle','font-size':17},svg,name);
+    el('rect',{x:x+15,y:y+50,width:90,height:40,fill:'#dbe5fb',stroke:C.blue},svg);el('text',{x:x+60,y:y+75,'text-anchor':'middle','font-size':14},svg,'SEND');
+    el('rect',{x:x+115,y:y+50,width:90,height:40,fill:'#fbe3e0',stroke:C.red},svg);el('text',{x:x+160,y:y+75,'text-anchor':'middle','font-size':14},svg,'RECEIVE');}
+  el('text',{x:270,y:30,'text-anchor':'middle','font-size':18,'font-weight':600},svg,'Unicast');
+  host(40,60,'Leader');host(40,260,'Follower');
+  [0,1,2,3].forEach(k=>el('line',{x1:100+k*6,y1:150,x2:100+k*6,y2:258,stroke:C.ink,'marker-end':'url(#ah)'},svg));
+  el('text',{x:290,y:215,'font-size':15,fill:C.red},svg,'leader sends one copy');
+  el('text',{x:290,y:235,'font-size':15,fill:C.red},svg,'per follower');
+  el('text',{x:830,y:30,'text-anchor':'middle','font-size':18,'font-weight':600},svg,'Multicast primitive');
+  host(720,60,'Leader');host(600,260,'Follower');host(860,260,'Follower');
+  el('circle',{cx:830,cy:205,r:18,fill:'#fff',stroke:C.line},svg);el('text',{x:830,y:210,'text-anchor':'middle','font-size':12},svg,'sw');
+  el('line',{x1:780,y1:150,x2:822,y2:190,stroke:C.ink,'marker-end':'url(#ah)'},svg);
+  el('line',{x1:818,y1:220,x2:740,y2:258,stroke:C.ink,'marker-end':'url(#ah)'},svg);
+  el('line',{x1:842,y1:220,x2:960,y2:258,stroke:C.ink,'marker-end':'url(#ah)'},svg);
+  el('text',{x:830,y:410,'text-anchor':'middle','font-size':15,fill:C.green},svg,'one send; the network replicates');
+})();
+
+/* arrow markers (global defs) */
+const defs=document.createElementNS(NS,'svg');defs.setAttribute('width',0);defs.setAttribute('height',0);defs.style.position='absolute';
+defs.innerHTML=`<defs>
+ <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.ink}"/></marker>
+ <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.red}"/></marker></defs>`;
+document.body.prepend(defs);
+
+/* ---------- engine ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const numEl=document.getElementById('num'),barEl=document.getElementById('bar');
+let s=0,f=0;
+const maxStep=sl=>{let m=0;sl.querySelectorAll('[data-f],[data-dim],[data-until],[data-hl]').forEach(e=>{
+  ['f','dim','hl'].forEach(k=>{if(e.dataset[k]!=null)m=Math.max(m,+e.dataset[k]);});
+  if(e.dataset.until!=null)m=Math.max(m,+e.dataset.until);});return m;};
+const steps=slides.map(maxStep);
+function apply(sl,f){
+  sl.querySelectorAll('[data-f]').forEach(e=>e.classList.toggle('hidden',+e.dataset.f>f));
+  sl.querySelectorAll('[data-dim]').forEach(e=>e.classList.toggle('dim',+e.dataset.dim<=f));
+  sl.querySelectorAll('[data-until]').forEach(e=>e.classList.toggle('gone',f>+e.dataset.until));
+  sl.querySelectorAll('[data-hl]').forEach(e=>e.classList.toggle('hl',+e.dataset.hl<=f));
+}
+function render(){
+  slides.forEach((sl,i)=>sl.classList.toggle('active',i===s));
+  apply(slides[s],f);
+  numEl.textContent=(s+1)+' / '+slides.length;
+  barEl.style.width=((s+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(s+1)+(f?'.'+f:''));
+}
+function go(ns,nf){
+  if(ns!==s){slides[ns].classList.remove('active');} // restart bar animation
+  s=ns;f=nf;
+  requestAnimationFrame(render);
+}
+const next=()=>{if(f<steps[s])go(s,f+1);else if(s<slides.length-1)go(s+1,0);};
+const prev=()=>{if(f>0)go(s,f-1);else if(s>0)go(s-1,steps[s-1]);};
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+  else if(k==='Home')go(0,0);
+  else if(k==='End')go(slides.length-1,steps[slides.length-1]);
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+  else if(k==='p'||k==='P')window.print();
+  hideHint();
+});
+document.addEventListener('click',e=>{(e.clientX<innerWidth*0.25?prev:next)();hideHint();});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)(dx<0?next:prev)();tx=null;});
+const hint=document.getElementById('hint');
+function hideHint(){hint.style.opacity=0;}
+setTimeout(hideHint,4000);
+
+function fit(){const sc=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('deck').style.transform=`scale(${sc})`;}
+addEventListener('resize',fit);fit();
+
+/* print: show every slide fully built */
+addEventListener('beforeprint',()=>slides.forEach((sl,i)=>apply(sl,steps[i])));
+addEventListener('afterprint',render);
+
+const m=location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+if(m){s=Math.min(slides.length,+m[1])-1;f=Math.min(+(m[2]||0),steps[s]);}
+render();
+})();
+</script>
+</body>
+</html>
