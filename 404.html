@@ -8,7 +8,7 @@
 <script>
   // Old URLs from the previous site: send them to the matching tab.
   var p = location.pathname.toLowerCase();
-  var tab = /publication/.test(p) ? '#publications' : /talk|portfolio|code/.test(p) ? '#code' : '';
+  var tab = /publication/.test(p) ? '#publications' : /talk|portfolio|code/.test(p) ? '#code' : /notes|limit-by-limit/.test(p) ? '#notes' : '';
   location.replace('/' + tab);
 </script>
 <style>
