@@ -90,7 +90,32 @@
 
 #priorityNote[hidden]{display:none!important} #priorityNote{color:#805025;font-weight:600}
 
-[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:650px){.topbar .top-actions{max-width:68%}.topbar .top-actions .btn{font-size:10px;padding:5px 7px;min-height:30px}.topbar .brand{align-self:flex-start}}</style></head>
+/* Phone-first controls; leave the desktop table unchanged. */
+.mobile-detail-label{display:none}
+@media(max-width:900px){
+ tbody tr[data-ticker]{grid-template-areas:"name price" "status distance" "band band" "history history" "details details"}
+ .arrowcell{grid-area:details;display:block;padding:0}
+ .detail-trigger{width:100%;min-height:44px;text-align:right;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:9px 12px}
+ .mobile-detail-label{display:inline}
+ .history-cell:has(> .range-unavailable){padding:6px 0;border-bottom:0}
+}
+@media(max-width:650px){
+ .topbar{position:static}
+ .top-inner{display:block}
+ .brand{margin-bottom:10px}
+ .topbar .top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:none}
+ .topbar .top-actions .local-status{display:block;grid-column:1/-1;font-size:11px;max-width:none}
+ .topbar .top-actions .btn{min-height:44px;font-size:13px;padding:8px;white-space:normal}
+ .mode-switch button{min-height:44px}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filters .control:last-child{grid-column:1/-1}
+ .control select,.search input{min-height:44px;font-size:14px}
+ .legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ .dialog .btn,.dialog select,.dialog input:not([type=checkbox]){min-height:44px}
+ .dialog-header button{min-width:44px;min-height:44px}
+}
+
+[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}</style></head>
 <body><section class="cloud-gate" id="cloudGate">
 <div class="cloud-card"><div class="eyebrow">PRIVATE RESEARCH</div><h1>ETF Valuation</h1>
 <p>Sign in to your shared ETF database.</p>
@@ -116,7 +141,7 @@
 </section>
 <p class="disclaimer">Research estimates only. Entry ranges had mixed historical results; they are not forecasts or instructions to trade. No automatic orders.</p>
 </main>
-<footer class="footer"><span>ETF Valuation · v0.7 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
+<footer class="footer"><span>ETF Valuation · v0.8 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
 <dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
 <dialog id="settingsDialog" class="dialog"><div class="dialog-header"><div><h2>Settings</h2><p>Shared preferences and data backup</p></div><button class="icon-btn" data-close="settingsDialog" aria-label="Close settings">×</button></div><div class="dialog-body">
 <form id="settingsForm"><label class="field">Transaction fee per side (%)<input type="number" id="feeInput" min="0" max="9.99" step="0.05" required></label><div class="grid2"><label class="field">Long-term entry CAGR (%)<input type="number" id="supportInput" min="-99" max="99" step="0.1" required></label><label class="field">Long-term review CAGR (%)<input type="number" id="reviewInput" min="-99" max="99" step="0.1" required></label></div><p class="small">Long-term policy values are illustrative and do not constrain tactical entries.</p><button class="btn primary" type="submit">Save settings</button><div class="form-msg" id="settingsMsg" role="status"></div></form>
@@ -291,6 +316,17 @@ return {VERSION,CHART_PERIODS,priceHistory,closingRange52w,activeFundamental,mak
 'use strict';
 const DB='etf-valuation-local-v1',KEY='private-state';
 const clone=x=>JSON.parse(JSON.stringify(x));
+const EXPANSION=[{"ticker":"ZPRV","isin":"IE00BSPLC413","exposure":"US small cap value","group":"US factor","venue":"XETRA","currency":"EUR","issuer":"State Street","nav_currency":"USD","source_url":"https://www.justetf.com/en/etf-profile.html?isin=IE00BSPLC413"},{"ticker":"XDWH","isin":"IE00BM67HK77","exposure":"World health care","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en-de/etf-profile.html?isin=IE00BM67HK77"},{"ticker":"SPYX","isin":"IE00B48X4842","exposure":"Emerging markets small caps","group":"Emerging small cap","venue":"XETRA","currency":"EUR","issuer":"State Street","nav_currency":"USD","source_url":"https://live.deutsche-boerse.com/en/etf/state-street-spdr-msci-emerging-markets-small-cap-ucits-etf"},{"ticker":"LYXI","isin":"LU1900065811","exposure":"Indonesia","group":"Emerging country","venue":"XETRA","currency":"EUR","issuer":"Amundi","nav_currency":"EUR","source_url":"https://www.justetf.com/en/etf-profile.html?isin=LU1900065811"},{"ticker":"Q8Y0","isin":"IE000U58J0M1","exposure":"Global clean energy","group":"Thematic energy","venue":"XETRA","currency":"EUR","issuer":"iShares","nav_currency":"USD","source_url":"https://live.deutsche-boerse.com/en/etf/ishares-global-clean-energy-transition-ucits-etf-usd-acc"},{"ticker":"XDWS","isin":"IE00BM67HN09","exposure":"World consumer staples","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en-de/etf-profile.html?isin=IE00BM67HN09"},{"ticker":"XDWI","isin":"IE00BM67HV82","exposure":"World industrials","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en-lu/etf-profile.html?isin=IE00BM67HV82"},{"ticker":"XDWF","isin":"IE00BM67HL84","exposure":"World financials","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en/etf-profile.html?isin=IE00BM67HL84"},{"ticker":"XDWU","isin":"IE00BM67HQ30","exposure":"World utilities","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en/etf-profile.html?isin=IE00BM67HQ30"},{"ticker":"XDWM","isin":"IE00BM67HS53","exposure":"World materials","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en-at/etf-profile.html?isin=IE00BM67HS53"},{"ticker":"XDW0","isin":"IE00BM67HM91","exposure":"World energy","group":"Global sector","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"USD","source_url":"https://www.justetf.com/en-it/etf-profile.html?isin=IE00BM67HM91"},{"ticker":"XDEX","isin":"IE00BM67HJ62","exposure":"Emerging markets ex China","group":"Emerging broad","venue":"XETRA","currency":"EUR","issuer":"Xtrackers","nav_currency":"GBP","source_url":"https://www.justetf.com/en/etf-profile.html?isin=IE00BM67HJ62"}];
+// Public registry metadata only; retain the immutable private baseline and all saved state.
+function expandRegistry(seed){
+ const data=clone(seed);
+ for(const u of EXPANSION){
+  const existing=data.registry.find(x=>x.ticker===u.ticker||x.isin===u.isin);
+  if(existing){if(existing.ticker!==u.ticker||existing.isin!==u.isin||existing.venue!==u.venue||existing.currency!==u.currency)throw Error('Registry identity conflict: '+u.ticker);continue;}
+  data.registry.push(clone(u));data.snapshots[u.ticker]=[];data.directory=null;
+ }
+ return data;
+}
 function restoreBackup(input,seed,current){
  if(!input||input.schema!==1||input.dataVersion!==seed.dataVersion||!input.snapshots||!input.settings||!input.basis)throw Error('Not a compatible ETF Valuation backup');
  let data=clone(seed);data.settings=M.validateSettings(input.settings);
@@ -327,7 +363,7 @@ async function dbGet(db){return new Promise((res,rej)=>{let r=db.transaction('st
 async function dbPut(db,data){return new Promise((res,rej)=>{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(data,KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('Local database write aborted'));});}
 async function open(seed){
  let db=null,mode='IndexedDB',data,warning='';
- try{db=await openDB();const raw=await dbGet(db);data=raw?restoreBackup(raw,seed):clone(seed);if(raw&&raw.directory&&raw.directory.day===new Date().toISOString().slice(0,10))data.directory=raw.directory;await dbPut(db,data);}
+ try{db=await openDB();const raw=await dbGet(db);data=raw?restoreBackup(raw,seed):clone(seed);if(raw&&raw.directory&&raw.registry?.length===seed.registry.length&&raw.directory.day===new Date().toISOString().slice(0,10))data.directory=raw.directory;await dbPut(db,data);}
  catch(e){warning='IndexedDB unavailable or local backup could not be restored. Check storage status before editing.';if(db)db.close();db=null;try{const raw=localStorage.getItem(DB);data=raw?restoreBackup(JSON.parse(raw),seed):clone(seed);localStorage.setItem(DB,JSON.stringify(data));mode='Local storage';}catch{data=clone(seed);mode='Memory only';}}
  return {mode,data,warning,async save(next){
   next.savedAt=new Date().toISOString();
@@ -336,7 +372,7 @@ async function open(seed){
   throw Error('Local storage unavailable; export a backup before closing');
  },restore:(input,current)=>restoreBackup(input,seed,current)};
 }
-return {clone,restoreBackup,open};
+return {clone,expandRegistry,restoreBackup,open};
 });
 </script><script>/* On-demand EODHD refresh. No key persistence. Exact listing check before prices. */
 (function(root,factory){const v=factory(typeof module==='object'&&module.exports?require('./model.js'):root.ETFModel);if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFRefresh=v;})(globalThis,function(M){
@@ -490,9 +526,9 @@ async function open(){
  const msg=(t)=>{$('cloudMessage').textContent=t;};
  let seed=null,row=null;
  const reloadState=r=>{
-   seed=validateSeed(r.seed);
+   seed=S.expandRegistry(validateSeed(r.seed));
    const d=S.restoreBackup(r.state,seed);
-   if(r.state.directory?.day===new Date().toISOString().slice(0,10))d.directory=r.state.directory;
+   if(r.state.registry?.length===seed.registry.length&&r.state.directory?.day===new Date().toISOString().slice(0,10))d.directory=r.state.directory;
    return d;
  };
  const signedIn=await new Promise(resolve=>{
@@ -611,7 +647,7 @@ function renderRows(){
  rows=order(rows);txt('visibleCount',rows.length+' of '+current.rows.length);txt('footerCount',rows.length+' ETFs shown');
  $('rows').innerHTML=rows.length?rows.map(r=>{let st=displayState(r),[lo,hi]=displayBand(r),dist=distance(r),rank=mode==='tactical'?r.rank:null;
  let note=st==='candidate'&&r.monthlyCount<12?'Limited warmup':mode==='long'&&!r.fundamental?'No matched scenario':r.state==='stale'?'Refresh required':r.profitReview?'5% review due':'';
- return '<tr data-ticker="'+esc(r.ticker)+'" tabindex="0" aria-label="View '+esc(r.ticker)+' details"><td class="namecell"><span class="ticker">'+esc(r.ticker)+(rank?'<b>#'+rank+'</b>':'')+'</span><span class="exposure">'+esc(r.exposure)+(r.ticker==='FLXC'?' · FRCH share class':'')+'</span></td><td class="num pricecell"><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></td><td class="history-cell">'+historyCell(r)+'</td><td class="range-cell">'+bar(r.close,lo,hi,mode==='long')+'</td><td data-label="'+(mode==='long'?'vs support ':'vs ceiling ')+'" class="num distancecell '+(dist==null?'nodistance':'')+'"><span class="percent '+(st==='candidate'||st==='support'?'good':st==='recovery'?'warn':'')+'">'+pct(dist)+'</span></td><td class="statuscell">'+badge(st)+(note?'<div class="status-note">'+esc(note)+'</div>':'')+'</td><td class="arrowcell"><button class="detail-trigger" aria-label="Details for '+esc(r.ticker)+'">›</button></td></tr>';}).join(''):'<tr><td class="empty" colspan="7">No funds match these filters.</td></tr>';
+ return '<tr data-ticker="'+esc(r.ticker)+'" tabindex="0" aria-label="View '+esc(r.ticker)+' details"><td class="namecell"><span class="ticker">'+esc(r.ticker)+(rank?'<b>#'+rank+'</b>':'')+'</span><span class="exposure">'+esc(r.exposure)+(r.ticker==='FLXC'?' · FRCH share class':'')+'</span></td><td class="num pricecell"><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></td><td class="history-cell">'+historyCell(r)+'</td><td class="range-cell">'+bar(r.close,lo,hi,mode==='long')+'</td><td data-label="'+(mode==='long'?'vs support ':'vs ceiling ')+'" class="num distancecell '+(dist==null?'nodistance':'')+'"><span class="percent '+(st==='candidate'||st==='support'?'good':st==='recovery'?'warn':'')+'">'+pct(dist)+'</span></td><td class="statuscell">'+badge(st)+(note?'<div class="status-note">'+esc(note)+'</div>':'')+'</td><td class="arrowcell"><button class="detail-trigger" aria-label="Details for '+esc(r.ticker)+'"><span class="mobile-detail-label">Details </span>›</button></td></tr>';}).join(''):'<tr><td class="empty" colspan="7">No funds match these filters.</td></tr>';
  drawMiniCharts();
 }
 function drawMiniCharts(){for(const c of document.querySelectorAll('canvas[data-history]')){const r=current.rows.find(x=>x.ticker===c.dataset.history);if(r)paintHistory(c,M.priceHistory(r,listPeriod()),true);}}
