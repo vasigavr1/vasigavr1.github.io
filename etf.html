@@ -114,6 +114,17 @@
  .dialog .btn,.dialog select,.dialog input:not([type=checkbox]){min-height:44px}
  .dialog-header button{min-width:44px;min-height:44px}
 }
+.import-preview{margin:10px 0;max-height:240px;overflow:auto}
+.import-preview .import-entry{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}
+.import-entry strong{display:block;color:var(--ink)}
+.import-entry span{color:var(--muted)}
+.select-list .refresh-name{flex:1;min-width:0}
+.select-list .refresh-name strong{display:block}
+.select-list .refresh-name small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.select-list .refresh-date{text-align:right;font-size:11px;color:var(--muted);flex-shrink:0;max-width:38%}
+.select-list .refresh-date b{display:block;color:var(--ink)}
+@media(max-width:650px){.select-actions{flex-wrap:wrap}.select-list label{min-height:44px}.select-list input{width:18px;height:18px;flex-shrink:0}}
+.coverage-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
 
 [hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}</style></head>
 <body><section class="cloud-gate" id="cloudGate">
@@ -141,26 +152,26 @@
 </section>
 <p class="disclaimer">Research estimates only. Entry ranges had mixed historical results; they are not forecasts or instructions to trade. No automatic orders.</p>
 </main>
-<footer class="footer"><span>ETF Valuation · v0.8 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
+<footer class="footer"><span>ETF Valuation · v0.9 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
 <dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
 <dialog id="settingsDialog" class="dialog"><div class="dialog-header"><div><h2>Settings</h2><p>Shared preferences and data backup</p></div><button class="icon-btn" data-close="settingsDialog" aria-label="Close settings">×</button></div><div class="dialog-body">
 <form id="settingsForm"><label class="field">Transaction fee per side (%)<input type="number" id="feeInput" min="0" max="9.99" step="0.05" required></label><div class="grid2"><label class="field">Long-term entry CAGR (%)<input type="number" id="supportInput" min="-99" max="99" step="0.1" required></label><label class="field">Long-term review CAGR (%)<input type="number" id="reviewInput" min="-99" max="99" step="0.1" required></label></div><p class="small">Long-term policy values are illustrative and do not constrain tactical entries.</p><button class="btn primary" type="submit">Save settings</button><div class="form-msg" id="settingsMsg" role="status"></div></form>
 <hr><h3>Private shared database</h3><p class="small">Market data and preferences are shared across your signed-in devices. Export a backup periodically.</p><div class="btn-row"><button id="backupExport" class="btn outline">Export backup JSON</button><label class="btn outline file-btn">Import backup<input type="file" id="backupImport" accept=".json,application/json"></label></div><div class="form-msg" id="backupMsg" role="status"></div>
-<hr><h3>Manual price import</h3><p class="small">Import authorized daily CSV for the selected EUR Xetra listing. Columns: date, close, adjusted_close. Confirm the ISIN, venue and currency before importing.</p><label class="field">ETF<select id="importTicker"></select></label><div class="small" id="importIdentity"></div><label class="check"><input id="importConfirm" type="checkbox"> I confirm the file matches this exact listing.</label><label class="btn outline file-btn">Choose CSV<input type="file" id="priceImport" accept=".csv,text/csv"></label><div class="form-msg" id="importMsg" role="status"></div>
+<hr><h3 id="importHeading">Manual price import</h3><p class="small">Import authorized daily CSV files. Use adjusted closes and EUR trading prices from the exact Xetra listing. One file can contain multiple ETFs.</p><label class="field">Single ETF (when CSV has no identity columns)<select id="importTicker"></select></label><div class="small" id="importIdentity"></div><details class="fund-update"><summary>CSV formats</summary><p class="small">Single ETF: date,close,adjusted_close<br>Multiple ETFs: ticker,isin,venue,currency,date,close,adjusted_close<br>Use ISO dates (YYYY-MM-DD) and decimal points. No monthly, NAV, USD or GBP series.</p><button class="btn outline" id="importTemplate" type="button">Export CSV template header</button></details><div class="btn-row"><label class="btn outline file-btn">Choose CSV<input type="file" id="priceImport" accept=".csv,text/csv"></label></div><div id="importPreview" class="import-preview" aria-live="polite"></div><label class="check"><input id="importConfirm" type="checkbox" disabled> I confirm the listed identities, source and adjusted closes are correct and authorized for personal use.</label><button class="btn primary" id="commitImport" disabled>Save validated prices</button><div class="form-msg" id="importMsg" role="status"></div>
 </div></dialog>
 <dialog id="refreshDialog" class="dialog"><div class="dialog-header"><div><h2>Refresh price history</h2><p>Manual EODHD update. No AI or background requests.</p></div><button class="icon-btn" data-close="refreshDialog" id="refreshClose" aria-label="Close refresh">×</button></div><div class="dialog-body">
-<div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Other devices may have used part of the allowance.</p></div>
+<div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Compatible older daily data is retained when overlap checks pass. Bulk selection skips ETFs already attempted today and unmatched directory entries. You can still select them manually. Other devices may have used part of the allowance.</p></div>
 <label class="field">EODHD API key<input id="apiKey" type="password" autocomplete="off" placeholder="Enter your key for this refresh"></label><p class="small">The key is never saved or exported. It is sent only to EODHD for the requests you choose.</p>
-<div class="btn-row select-actions"><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Select covered</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
-<div class="select-list" id="refreshList"></div>
-<div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Browser refresh depends on provider CORS. If blocked, import authorized CSV in Settings. Successful changes are saved in the shared database.</p>
+<div class="btn-row select-actions"><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
+<div class="coverage-actions"><p id="refreshCoverage" class="small"></p><button class="btn outline small-btn" id="coverageExport">Export coverage CSV</button></div><label class="field">Find ETFs<input id="refreshSearch" type="search" placeholder="Ticker or exposure"></label><div class="select-list" id="refreshList"></div>
+<div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Browser refresh depends on provider CORS. If blocked, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
 </div></dialog>
 <dialog id="methodDialog" class="dialog"><div class="dialog-header"><div><h2>Methodology</h2><p>Frozen research checkpoint 16</p></div><button class="icon-btn" data-close="methodDialog" aria-label="Close methodology">×</button></div><div class="dialog-body prose">
 <h3>Tactical range</h3><p>Lower = average of the preceding six completed monthly closes. Upper = 103% of the preceding three-month average. Both are converted to current quote units. Below the lower boundary is recovery watch; inside is a candidate; above is neutral. Only funds with 12 accepted preceding months are ranked. The 3% factor is a fixed exploratory assumption.</p>
 <h3>Evidence</h3><p>In the 2025–26 monthly replay, candidates ended positive 75.5% and 87.2% of the time at 3 and 6 months, compared with 72.1% and 81.5% for all entries. Earlier periods and daily sensitivity were mixed. Observations overlap and are correlated. These are historical outcomes, not forecast probabilities.</p>
 <h3>Fundamental context</h3><p>Dated earnings, growth, income, drag and FX assumptions produce conditional scenarios independently of the tactical range. Flat-anchor-multiple six-month references and optional 10-year return-policy cutoffs are not predictions. Missing or stale fundamentals remain unavailable.</p>
 <h3>+5% review</h3><p>In the recent daily replay, a hypothetical next-close sale after a 5% net gain increased positive six-month outcomes from 77.4% to 86.7%, but mean return dropped from 8.09% to 4.01%. No automatic sale or static tactical sell price is inferred.</p>
-<h3>Data and privacy</h3><p>19 overlap-checked histories and 20 pending funds at research freeze. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. No API credentials are stored in the shared database. Price data is for personal research. Current tax eligibility is not determined here.</p>
+<h3>Data and privacy</h3><p>19 overlap-checked histories at research freeze; additional ETFs may await data. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. No API credentials are stored in the shared database. Price data is for personal research. Current tax eligibility is not determined here.</p>
 </div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -338,12 +349,15 @@ function restoreBackup(input,seed,current){
   for(const s of fresh){
    if(!s||!Array.isArray(s.daily)||!M.validDate(s.requestedFrom)||!M.validDate(s.requestedTo)||s.requestedTo>M.today()||!M.identityMatch(s.identity||{},u)||!Number.isFinite(Date.parse(s.retrievedAt)))throw Error('Invalid imported snapshot');
    const bars=s.daily.map(x=>({date:x[0],close:x[1],adjusted_close:x[2]}));
-   let rebuilt=M.makeSnapshot(data,u,bars,s.requestedFrom,s.requestedTo,s.identity,['EODHD','Manual CSV import'].includes(s.source)?s.source:'Imported verified-price snapshot');
+   let rebuilt=M.makeSnapshot(data,u,bars,s.requestedFrom,s.requestedTo,s.identity,['EODHD','Manual CSV import','Overlap-checked combined history'].includes(s.source)?s.source:'Imported verified-price snapshot');
    rebuilt.id=String(s.id).slice(0,100);rebuilt.retrievedAt=s.retrievedAt;data.snapshots[t].push(rebuilt);
   }
  }
  for(const [t,b] of Object.entries(input.basis)){if(!by.has(t)||!b||!M.positive(b.price)||typeof b.allIn!=='boolean')throw Error('Invalid saved purchase price');data.basis[t]={price:b.price,allIn:b.allIn};}
  for(const src of [input.attempts,current?.attempts])for(const [d,n] of Object.entries(src||{}))if(M.validDate(d)&&Number.isInteger(n)&&n>=0&&n<=1000)data.attempts[d]=Math.max(data.attempts[d]||0,n);
+ // Preserve today's per-fund refresh reservation across reloads and backup imports.
+ data.refreshAttempts={};
+ for(const src of [input.refreshAttempts,current?.refreshAttempts])for(const [t,d] of Object.entries(src||{}))if(by.has(t)&&M.validDate(d)&&d<=new Date().toISOString().slice(0,10)&&(!data.refreshAttempts[t]||d>data.refreshAttempts[t]))data.refreshAttempts[t]=d;
  // Restore only manually updated pilot ratio anchors; preserve original assumption templates.
  data.fundamentalUpdates={};
  for(const [t,list] of Object.entries(input.fundamentalUpdates||{})){
@@ -402,7 +416,7 @@ async function refresh(data,tickers,key,save,progress=()=>{},transport=get,now=M
  if(!selected.length||selected.some(t=>!reg.has(t)))throw Error('Choose at least one ETF');
  let spent=data.attempts[day]||0,needDirectory=data.directory?.day!==day;
  if(spent+selected.length+(needDirectory?1:0)>CAP)throw Error('Local daily request limit would be exceeded. Select fewer funds.');
- const req=async(path,params)=>{data.attempts[day]=(data.attempts[day]||0)+1;await save(data);return transport(path,params,key.trim());};
+ const req=async(path,params,ticker)=>{data.attempts[day]=(data.attempts[day]||0)+1;if(ticker)(data.refreshAttempts??={})[ticker]=day;try{await save(data);}catch{throw Error('Database save failed; no further provider requests. Reload data before retrying.');}return transport(path,params,key.trim());};
  if(needDirectory){
   progress('Checking Xetra listing identities…');
   const ls=await req('exchange-symbol-list/XETRA',{});
@@ -415,23 +429,98 @@ async function refresh(data,tickers,key,save,progress=()=>{},transport=get,now=M
  for(const t of selected){
   const u=reg.get(t),id=data.directory.identities[t];
   if(!id||!M.identityMatch(id,u)){results.push({ticker:t,ok:false,message:'Exact listing not verified; skipped'});continue;}
-  try{progress('Refreshing '+t+'…');let bars=await req('eod/'+t+'.XETRA',{from,to,period:'d',order:'a'});
-   const s=M.makeSnapshot(data,u,bars,from,to,id);data.snapshots[t].push(s);data.settings.snapshotMode='latest';
-   try{await save(data);}catch(e){data.snapshots[t].pop();throw Error('Shared database write failed; previous data retained');}
-   results.push({ticker:t,ok:true,message:s.daily.length+' daily closes stored'});
+  try{progress('Refreshing '+t+'…');let bars=await req('eod/'+t+'.XETRA',{from,to,period:'d',order:'a'},t);
+   const raw=M.normalizeBars(bars,from,to);if(M.days(to,raw.at(-1)[0])>7)throw Error('Provider history is stale; original snapshot retained');
+   if(lastDate(data,t)&&raw.at(-1)[0]<lastDate(data,t))throw Error('Provider history is older than stored data');
+   const {s,merged,shortened}=buildSnapshot(data,u,bars,from,to,id,'EODHD');const oldMode=data.settings.snapshotMode;data.snapshots[t].push(s);data.settings.snapshotMode='latest';
+   try{await save(data);}catch(e){data.snapshots[t].pop();data.settings.snapshotMode=oldMode;throw Error('Shared database write failed; previous data retained');}
+   results.push({ticker:t,ok:true,message:s.daily.length+' daily closes stored'+(merged?' (overlap-checked extension)':shortened?' (older vintage retained separately)':'')});
   }catch(e){let message=String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]');results.push({ticker:t,ok:false,message});
    if(/HTTP (?:401|402|403|429)|network|database/i.test(message))break;
   }
  }
  return results;
 }
-function parseCSV(text){
- let rows=text.trim().split(/\r?\n/);if(rows.length<3||rows.length>4001)throw Error('CSV needs a header and at least two daily observations');
- const head=rows.shift().replace(/^\uFEFF/,'').split(',').map(x=>x.trim().toLowerCase().replace(/^"|"$/g,''));
- const ix=['date','close','adjusted_close'].map(k=>head.indexOf(k));if(ix.some(i=>i<0))throw Error('Required columns: date,close,adjusted_close');
- return rows.filter(x=>x.trim()).map(row=>{let v=row.split(',').map(s=>s.trim().replace(/^"|"$/g,''));return {date:v[ix[0]],close:v[ix[1]],adjusted_close:v[ix[2]]};});
+// CSV deliberately accepts plain or quoted scalar fields; no guesses about locale, currency or adjusted closes.
+function csvRows(text){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+ if(lines.length<3||lines.length>100001)throw Error('CSV needs a header and at least two observations (max 100,000 rows)');
+ const split=line=>line.split(',').map(x=>x.trim().replace(/^"([^"]*)"$/,'$1'));
+ const head=split(lines.shift()).map(x=>x.toLowerCase());
+ if(new Set(head).size!==head.length)throw Error('Duplicate CSV column');
+ const required=['date','close','adjusted_close'];
+ if(required.some(k=>!head.includes(k)))throw Error('Required columns: date,close,adjusted_close');
+ return lines.map((line,i)=>{
+  const v=split(line);if(v.length!==head.length)throw Error('Invalid column count on CSV row '+(i+2));
+  return Object.fromEntries(head.map((k,j)=>[k,v[j]]));
+ });
 }
-return {CAP,todayUTC,dateWindow,endpoint,refresh,parseCSV};
+function parseCSV(text){const rows=csvRows(text);if(rows.length>4000)throw Error('At most 4,000 prices per fund');return rows.map(({date,close,adjusted_close})=>({date,close,adjusted_close}));}
+function lastDate(data,t){return M.chooseSnapshot(data,t,'latest')?.daily.at(-1)?.[0]||null;}
+function refreshQueue(data,kind,now=M.today()){
+ return data.registry.map(u=>({u,last:lastDate(data,u.ticker)}))
+ .filter(x=>kind==='pending'?!x.last:kind==='covered'?!!x.last:!x.last||M.days(now,x.last)>1)
+ .sort((a,b)=>(a.last||'').localeCompare(b.last||'')||a.u.ticker.localeCompare(b.u.ticker))
+ .map(x=>x.u.ticker);
+}
+function queueEligible(data,t,day=todayUTC()){
+ if(data.refreshAttempts?.[t]===day)return false;
+ if(data.directory?.day===day){const u=data.registry.find(x=>x.ticker===t),id=data.directory.identities?.[t];if(!id||!M.identityMatch(id,u))return false;}
+ return true;
+}
+// Extend only when both raw and adjusted closes agree across at least 5 sessions
+// and the combined daily series is contiguous. Never rescale another vintage.
+function buildSnapshot(data,u,bars,from,to,id,source){
+ const incoming=M.normalizeBars(bars,from,to),previous=M.chooseSnapshot(data,u.ticker,'latest');
+ const last=incoming.at(-1)[0];let merged=false;
+ if(previous){
+  const before=previous.daily,oldDates=new Map(before.map(x=>[x[0],x]));
+  const overlap=incoming.filter(x=>oldDates.has(x[0]));
+  const agrees=overlap.length>=5&&overlap.every(x=>[1,2].every(i=>Math.abs(x[i]/oldDates.get(x[0])[i]-1)<=.001));
+  const extendsRange=before[0][0]<incoming[0][0]||before.at(-1)[0]>last;
+  if(agrees&&extendsRange){
+   const all=new Map(before.map(x=>[x[0],x]));for(const x of incoming)all.set(x[0],x);
+   const full=[...all.values()].sort((a,b)=>a[0].localeCompare(b[0]));
+   if(full.length<=4000&&full.every((x,i)=>i===0||M.days(x[0],full[i-1][0])<=10)){
+    bars=full.map(x=>({date:x[0],close:x[1],adjusted_close:x[2]}));from=full[0][0];to=full.at(-1)[0];merged=true;
+   }
+  }
+  if(!merged&&last<before.at(-1)[0])throw Error('Older file needs at least five matching overlapping sessions with stored data');
+ }
+ const s=M.makeSnapshot(data,u,bars,from,to,id,merged?'Overlap-checked combined history':source);
+ return {s,merged,shortened:!!previous&&s.daily[0][0]>previous.daily[0][0]};
+}
+// Prepare an all-or-nothing transaction against an isolated copy. Explicit user
+// attestation is required by the UI; manual identity is not provider verification.
+function prepareImport(data,text,ticker,now=M.today()){
+ const rows=csvRows(text),groups=new Map(),registry=new Map(data.registry.map(u=>[u.ticker,u]));
+ const hasIdentity=['ticker','isin','venue','currency'].some(k=>k in rows[0]);
+ if(hasIdentity&&!['ticker','isin','venue','currency'].every(k=>k in rows[0]))throw Error('Bulk CSV needs ticker,isin,venue,currency,date,close,adjusted_close');
+ if(!hasIdentity&&!registry.has(ticker))throw Error('Choose a single ETF or supply full identity columns');
+ for(const row of rows){
+  const t=hasIdentity?row.ticker.toUpperCase():ticker,u=registry.get(t);
+  if(!u)throw Error('Unknown ETF '+t);
+  if(hasIdentity&&(row.isin.toUpperCase()!==u.isin||row.venue.toUpperCase()!==u.venue||row.currency.toUpperCase()!==u.currency))throw Error('Listing identity mismatch: '+t);
+  if(![row.close,row.adjusted_close].every(x=>/^\d+(?:\.\d+)?$/.test(x)))throw Error('Use positive decimal prices with a dot: '+t);
+  if(!groups.has(t))groups.set(t,[]);groups.get(t).push({date:row.date,close:row.close,adjusted_close:row.adjusted_close});
+ }
+ const next=JSON.parse(JSON.stringify(data)),summary=[];
+ for(const [t,bars] of groups){
+  const u=registry.get(t),ds=bars.map(x=>x.date).sort(),from=ds[0],to=ds.at(-1);
+  try{
+   if(to>now)throw Error('Future date in file');
+   const identity={Code:t,Isin:u.isin,Exchange:u.venue,Currency:u.currency,Type:'ETF'};
+   const {s,merged,shortened}=buildSnapshot(next,u,bars,from,to,identity,'Manual CSV import');
+   if(next.snapshots[t].some(x=>JSON.stringify(x.daily)===JSON.stringify(s.daily))) {
+    summary.push({ticker:t,isin:u.isin,count:s.daily.length,from:s.daily[0][0],to:s.daily.at(-1)[0],unchanged:true,merged,shortened});continue;
+   }
+   next.snapshots[t].push(s);summary.push({ticker:t,isin:u.isin,count:s.daily.length,from:s.daily[0][0],to:s.daily.at(-1)[0],merged,shortened,unchanged:false});
+  }catch(e){throw Error(t+': '+e.message);}
+ }
+ if(summary.some(x=>!x.unchanged))next.settings.snapshotMode='latest';
+ return {next,summary};
+}
+return {CAP,todayUTC,dateWindow,endpoint,refresh,parseCSV,prepareImport,refreshQueue,queueEligible,lastDate,buildSnapshot};
 });
 </script><script>/* Private single-owner Supabase REST adapter. No external dependencies.
  * Only the public project URL/publishable key are bundled. */
@@ -713,7 +802,7 @@ function showDetail(t){
  }
  html+='</div><div class="detail-section"><h3>Optional profit review</h3><p class="detail-note">Set your purchase price to calculate the +5% net gain review level. No automatic sale.</p><form id="basisForm"><div class="grid2"><label class="field">Purchase price per unit (€)<input id="basisInput" min="0.0001" step="any" type="number" placeholder="Optional" value="'+esc(b?.price||'')+'"></label><label class="check"><input type="checkbox" id="basisAllIn" '+(b?.allIn?'checked':'')+'> Includes entry fee</label></div><div class="btn-row"><button type="submit" class="btn primary">Save review basis</button><button type="button" class="btn outline" id="clearBasis">Clear</button></div></form>';
  if(r.reviewPrice!=null)html+=detailGrid([['Review price',euro(r.reviewPrice)],['Net gain at quote',pct(r.netGain)],['Review status',r.profitReview?'Review due':'Not reached']])+'<p class="detail-note">'+(r.weakness?'Price below preceding 21-session mean.':'No 21-session weakness flag at this close.')+'</p>';
- html+='</div><div class="detail-section"><h3>Data record</h3><p class="data-note">'+esc(r.snapshot?.method||'No accepted daily snapshot')+'<br>'+esc(r.snapshot?.id||'Pending')+'<br>Verified listing: '+esc(r.providerIdentity?.Name||r.ticker)+'<br>'+esc(r.source_url||'')+'</p><button class="btn outline" id="refreshThis">Refresh '+esc(t)+'</button></div>';
+ html+='</div><div class="detail-section"><h3>Data record</h3><p class="data-note">'+esc(r.snapshot?.method||'No accepted daily snapshot')+'<br>'+esc(r.snapshot?.id||'Pending')+'<br>Listing identity: '+esc(r.providerIdentity?.Name||r.ticker)+'<br>'+esc(r.source_url||'')+'</p><button class="btn outline" id="refreshThis">Refresh '+esc(t)+'</button></div>';
  $('detailBody').innerHTML=html;openDialog('detailDialog');requestAnimationFrame(()=>chart(r));
  if(annual)$('detailPeriod').onchange=()=>{detailPeriod=$('detailPeriod').value;chart(r);};
  $('basisForm').onsubmit=async e=>{e.preventDefault();let v=Number($('basisInput').value);if(!M.positive(v)){toast('Enter a positive purchase price');return;}data.basis[t]={price:v,allIn:$('basisAllIn').checked};const ok=await persist();render();showDetail(t);toast(ok?'Review basis saved':'Review basis set in memory only; export backup');};
@@ -742,42 +831,74 @@ function exportPanel(){
  const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';download('ETF-Valuation-'+current.asOf+'.csv',[cols,...rows].map(a=>a.map(cell).join(',')).join('\r\n'),'text/csv');
 }
 function updateImportIdentity(){let u=data.registry.find(x=>x.ticker===$('importTicker').value);txt('importIdentity',u?u.isin+' · '+u.venue+' · '+u.currency:'');}
+let importPlan=null,importGeneration=0;
+function clearImport(){importGeneration++;importPlan=null;$('importPreview').innerHTML='';$('importConfirm').checked=false;$('importConfirm').disabled=true;$('commitImport').disabled=true;message('importMsg','');}
 function settings(){
- $('feeInput').value=(data.settings.fee*100).toFixed(2);$('supportInput').value=(data.settings.support*100).toFixed(1);$('reviewInput').value=(data.settings.review*100).toFixed(1);message('settingsMsg','');openDialog('settingsDialog');
+ clearImport(); $('feeInput').value=(data.settings.fee*100).toFixed(2);$('supportInput').value=(data.settings.support*100).toFixed(1);$('reviewInput').value=(data.settings.review*100).toFixed(1);message('settingsMsg','');openDialog('settingsDialog');
 }
 let selected=new Set();
 function remaining(){let day=R.todayUTC(),n=data.attempts[day]||0,dir=data.directory?.day===day?0:1;return Math.max(0,R.CAP-n-dir);}
 function refreshList(){
  const n=data.attempts[R.todayUTC()]||0;txt('quotaText',n+' / '+R.CAP+' shared app attempts today');txt('selectCount',selected.size+' selected · '+remaining()+' price requests available');
- $('runRefresh').disabled=busy||!selected.size||selected.size>remaining();$('refreshClose').disabled=busy;
- $('refreshList').innerHTML=data.registry.map(u=>'<label><input type="checkbox" data-refresh="'+esc(u.ticker)+'" '+(selected.has(u.ticker)?'checked':'')+(busy?' disabled':'')+'><strong>'+esc(u.ticker)+'</strong> '+esc(u.exposure)+'<span class="spacer">'+(data.snapshots[u.ticker]?.length?'Cached':'Pending')+'</span></label>').join('');
+ $('runRefresh').disabled=busy||!selected.size||selected.size>remaining();$('refreshClose').disabled=busy;$('refreshImport').disabled=busy;
+ for(const id of ['selectDue','selectPending','selectCovered','selectNone'])$(id).disabled=busy;
+ const pending=R.refreshQueue(data,'pending').length,due=R.refreshQueue(data,'due').length;
+ txt('refreshCoverage',pending+' missing histories · '+(due-pending)+' cached closes older than yesterday · '+(data.registry.length-due)+' recent');
+ const q=$('refreshSearch').value.toLowerCase().trim(),registry=new Map(data.registry.map(u=>[u.ticker,u]));
+ const order=[...R.refreshQueue(data,'pending'),...R.refreshQueue(data,'covered')];
+ $('refreshList').innerHTML=order.map(t=>registry.get(t)).filter(u=>[u.ticker,u.exposure,u.isin].join(' ').toLowerCase().includes(q)).map(u=>{
+  const last=R.lastDate(data,u.ticker),snap=M.chooseSnapshot(data,u.ticker,'latest');
+  const status=!last?'Missing':M.days(M.today(),last)>7?'Stale':M.days(M.today(),last)>1?'Update due':'Recent';
+  const attempt=data.refreshAttempts?.[u.ticker]===R.todayUTC()?' · Attempted today':!R.queueEligible(data,u.ticker)?' · Listing not verified':'';
+  return '<label><input type="checkbox" data-refresh="'+esc(u.ticker)+'" '+(selected.has(u.ticker)?'checked':'')+(busy?' disabled':'')+'><span class="refresh-name"><strong>'+esc(u.ticker)+'</strong><small>'+esc(u.exposure)+'</small></span><span class="refresh-date"><b>'+status+'</b>'+esc(last?fmtDate(last):'No history')+(snap?' · '+snap.daily.length+' closes':'')+esc(attempt)+'</span></label>';
+ }).join('')||'<p class="small">No matching ETFs.</p>';
 }
-function showRefresh(items=[]){selected=new Set(items);$('apiKey').value='';message('refreshMsg','');$('refreshResults').innerHTML='';refreshList();openDialog('refreshDialog');}
-function chooseBulk(pending){selected=new Set(data.registry.filter(u=>pending?!data.snapshots[u.ticker]?.length:data.snapshots[u.ticker]?.length).slice(0,remaining()).map(u=>u.ticker));refreshList();}
+function showRefresh(items=[]){selected=new Set(items);$('apiKey').value='';$('refreshSearch').value='';message('refreshMsg','');$('refreshResults').innerHTML='';refreshList();openDialog('refreshDialog');}
+function chooseBulk(kind){selected=new Set(R.refreshQueue(data,kind).filter(t=>R.queueEligible(data,t)).slice(0,remaining()));refreshList();}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;for(const x of document.querySelectorAll('[data-mode]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');}for(const [i,t] of (mode==='tactical'?[[2,'Entry candidates'],[3,'Recovery watch'],[4,'Above range']]:[[2,'Entry support'],[3,'Sale review'],[4,'Neutral']]))$('filter').options[i].textContent=t;$('filter').value='all';render();};
 $('search').oninput=renderRows;$('filter').onchange=renderRows;$('sort').onchange=renderRows;$('historyPeriod').onchange=renderRows;
 $('rows').onclick=e=>{let r=e.target.closest('tr[data-ticker]');if(r){detailPeriod=listPeriod();showDetail(r.dataset.ticker);}};
 $('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-ticker]')){e.preventDefault();detailPeriod=listPeriod();showDetail(e.target.dataset.ticker);}};
-for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>close(b.dataset.close);
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy)close(b.dataset.close);};
 $('settingsOpen').onclick=settings;$('refreshOpen').onclick=()=>showRefresh();$('methodOpen').onclick=()=>openDialog('methodDialog');$('exportPanel').onclick=exportPanel;
-$('settingsForm').onsubmit=async e=>{e.preventDefault();try{data.settings=M.validateSettings({...data.settings,fee:+$('feeInput').value/100,support:+$('supportInput').value/100,review:+$('reviewInput').value/100});const ok=await persist();render();message('settingsMsg',ok?'Settings saved to shared database.':'Settings changed in memory only; export backup.',!ok);}catch(x){message('settingsMsg',x.message,true);}};
+$('settingsForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{data.settings=M.validateSettings({...data.settings,fee:+$('feeInput').value/100,support:+$('supportInput').value/100,review:+$('reviewInput').value/100});const ok=await persist();render();message('settingsMsg',ok?'Settings saved to shared database.':'Settings changed in memory only; export backup.',!ok);}catch(x){message('settingsMsg',x.message,true);}finally{busy=false;}};
 $('backupExport').onclick=()=>download('ETF-Valuation-private-backup.json',JSON.stringify(data),'application/json');
-$('backupImport').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{if(file.size>50000000)throw Error('Backup too large');let next=database.restore(JSON.parse(await file.text()),data);if(!confirm('Replace the shared database with this validated backup? Export the existing database first if needed.'))return;await database.save(next);data=next;render();message('backupMsg','Backup restored.');}catch(x){message('backupMsg',x.message,true);}finally{e.target.value='';}};
-$('importTicker').innerHTML=data.registry.map(u=>'<option>'+esc(u.ticker)+'</option>').join('');$('importTicker').onchange=()=>{$('importConfirm').checked=false;updateImportIdentity();};
-$('priceImport').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
- if(!$('importConfirm').checked)throw Error('Confirm the exact listing before importing');if(file.size>3000000)throw Error('CSV too large');
- let u=data.registry.find(x=>x.ticker===$('importTicker').value),bars=R.parseCSV(await file.text()),ds=bars.map(x=>x.date).sort(),from=ds[0],to=ds.at(-1);if(to>M.today())throw Error('Future date in file');
- let s=M.makeSnapshot(data,u,bars,from,to,u.providerIdentity,'Manual CSV import');
- data.snapshots[u.ticker].push(s);data.settings.snapshotMode='latest';try{await database.save(data);}catch(x){data.snapshots[u.ticker].pop();throw x;}render();message('importMsg',s.daily.length+' closes imported. '+s.method);
- }catch(x){message('importMsg',x.message,true);}finally{e.target.value='';$('importConfirm').checked=false;}};
-$('selectPending').onclick=()=>chooseBulk(true);$('selectCovered').onclick=()=>chooseBulk(false);$('selectNone').onclick=()=>{selected.clear();refreshList();};
+$('backupImport').onchange=async e=>{let file=e.target.files[0];if(!file||busy)return;busy=true;try{if(file.size>50000000)throw Error('Backup too large');let next=database.restore(JSON.parse(await file.text()),data);if(!confirm('Replace the shared database with this validated backup? Export the existing database first if needed.'))return;await database.save(next);data=next;clearImport();render();message('backupMsg','Backup restored.');}catch(x){message('backupMsg',x.message,true);}finally{e.target.value='';busy=false;}};
+$('importTicker').innerHTML=data.registry.map(u=>'<option>'+esc(u.ticker)+'</option>').join('');
+$('importTicker').onchange=()=>{clearImport();updateImportIdentity();};
+$('importTemplate').onclick=()=>download('ETF-Price-Import-Template.csv','ticker,isin,venue,currency,date,close,adjusted_close\r\n','text/csv');
+$('priceImport').onchange=async e=>{const file=e.target.files[0];if(!file||busy)return;clearImport();const g=importGeneration;try{
+ if(file.size>12000000)throw Error('CSV too large (12 MB limit)');
+ const text=await file.text();if(g!==importGeneration)return;
+ const ticker=$('importTicker').value,plan=R.prepareImport(data,text,ticker);
+ importPlan={text,ticker};$('importPreview').innerHTML=plan.summary.map(x=>'<div class="import-entry"><strong>'+esc(x.ticker)+' · '+esc(x.isin)+'</strong><span>'+x.count+' daily closes · '+esc(x.from)+' to '+esc(x.to)+' · '+(x.unchanged?'Already stored':x.merged?'Overlap-checked extension':x.shortened?'New vintage; older history retained separately':'New snapshot')+'</span></div>').join('');
+ $('importConfirm').disabled=false;message('importMsg',plan.summary.length+' ETFs validated. Review the identities and date ranges before saving.');
+ }catch(x){if(g===importGeneration)message('importMsg',x.message,true);}finally{e.target.value='';}};
+$('importConfirm').onchange=()=>{$('commitImport').disabled=busy||!importPlan||!$('importConfirm').checked;};
+$('commitImport').onclick=async()=>{if(busy||!importPlan||!$('importConfirm').checked)return;
+ busy=true;$('commitImport').disabled=true;$('priceImport').disabled=true;$('importConfirm').disabled=true;$('importTicker').disabled=true;
+ try{const plan=R.prepareImport(data,importPlan.text,importPlan.ticker),changed=plan.summary.filter(x=>!x.unchanged);
+  if(changed.length){await database.save(plan.next);data=plan.next;render();}
+  clearImport();message('importMsg',changed.length+' ETF histories saved; '+(plan.summary.length-changed.length)+' already stored. Changes apply to the latest-date view.');
+ }catch(x){message('importMsg',x.message,true);}finally{busy=false;$('priceImport').disabled=false;$('importTicker').disabled=false;$('importConfirm').disabled=!importPlan;$('commitImport').disabled=!importPlan||!$('importConfirm').checked;}
+};
+$('settingsDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+$('settingsDialog').addEventListener('close',clearImport);
+$('refreshImport').onclick=()=>{if(busy)return;close('refreshDialog');settings();$('importHeading').scrollIntoView?.({block:'start'});};
+$('coverageExport').onclick=()=>{
+ const cols=['ticker','isin','venue','currency','first_daily_date','last_daily_date','daily_count','source','attempted_today','status'];
+ const rows=data.registry.map(u=>{const s=M.chooseSnapshot(data,u.ticker,'latest'),last=s?.daily.at(-1)?.[0];return [u.ticker,u.isin,u.venue,u.currency,s?.daily[0]?.[0],last,s?.daily.length||0,s?.source,data.refreshAttempts?.[u.ticker]===R.todayUTC()?'yes':'no',!last?'missing':M.days(M.today(),last)>7?'stale':M.days(M.today(),last)>1?'due':'recent'];});
+ const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';download('ETF-Data-Coverage-'+M.today()+'.csv',[cols,...rows].map(a=>a.map(cell).join(',')).join('\r\n'),'text/csv');
+};
+$('refreshSearch').oninput=refreshList;
+$('selectDue').onclick=()=>chooseBulk('due');$('selectPending').onclick=()=>chooseBulk('pending');$('selectCovered').onclick=()=>chooseBulk('covered');$('selectNone').onclick=()=>{selected.clear();refreshList();};
 $('refreshList').onchange=e=>{let t=e.target.dataset.refresh;if(!t)return;e.target.checked?selected.add(t):selected.delete(t);refreshList();};
 $('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('refreshDialog').addEventListener('close',()=>{$('apiKey').value='';});
 $('runRefresh').onclick=async()=>{
  if(busy)return;if(database.mode==='Memory only'){message('refreshMsg','Persistent storage is unavailable. Use the native app or another browser profile.',true);return;}let key=$('apiKey').value;busy=true;refreshList();message('refreshMsg','Preparing refresh…');$('refreshResults').innerHTML='';
  try{let results=await R.refresh(data,[...selected],key,async d=>database.save(d),v=>message('refreshMsg',v));
  $('refreshResults').innerHTML=results.map(r=>'<li>'+esc(r.ticker)+' · '+esc(r.message)+'</li>').join('');
- message('refreshMsg',results.filter(x=>x.ok).length+' histories saved. No automatic retry.');render();
+ const notRun=selected.size-results.length;message('refreshMsg',results.filter(x=>x.ok).length+' histories saved · '+results.filter(x=>!x.ok).length+' skipped/failed · '+notRun+' not attempted. No automatic retry.');render();
  }catch(e){message('refreshMsg',String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]'),true);}
  finally{key='';$('apiKey').value='';busy=false;selected.clear();refreshList();}
 };
