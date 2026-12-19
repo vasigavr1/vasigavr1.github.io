@@ -152,7 +152,7 @@
 </section>
 <p class="disclaimer">Research estimates only. Entry ranges had mixed historical results; they are not forecasts or instructions to trade. No automatic orders.</p>
 </main>
-<footer class="footer"><span>ETF Valuation · v0.9.1 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
+<footer class="footer"><span>ETF Valuation · v0.10 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
 <dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
 <dialog id="settingsDialog" class="dialog"><div class="dialog-header"><div><h2>Settings</h2><p>Shared preferences and data backup</p></div><button class="icon-btn" data-close="settingsDialog" aria-label="Close settings">×</button></div><div class="dialog-body">
 <form id="settingsForm"><label class="field">Transaction fee per side (%)<input type="number" id="feeInput" min="0" max="9.99" step="0.05" required></label><div class="grid2"><label class="field">Long-term entry CAGR (%)<input type="number" id="supportInput" min="-99" max="99" step="0.1" required></label><label class="field">Long-term review CAGR (%)<input type="number" id="reviewInput" min="-99" max="99" step="0.1" required></label></div><p class="small">Long-term policy values are illustrative and do not constrain tactical entries.</p><button class="btn primary" type="submit">Save settings</button><div class="form-msg" id="settingsMsg" role="status"></div></form>
@@ -161,10 +161,10 @@
 </div></dialog>
 <dialog id="refreshDialog" class="dialog"><div class="dialog-header"><div><h2>Refresh price history</h2><p>Manual EODHD update. No AI or background requests.</p></div><button class="icon-btn" data-close="refreshDialog" id="refreshClose" aria-label="Close refresh">×</button></div><div class="dialog-body">
 <div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Compatible older daily data is retained when overlap checks pass. Bulk selection skips ETFs already attempted today and unmatched directory entries. You can still select them manually. Other devices may have used part of the allowance.</p></div>
-<form id="apiKeyForm" autocomplete="off"><label class="field">EODHD API key<input id="apiKey" name="eodhd_api_token" type="password" autocomplete="new-password" placeholder="Enter your key for this refresh"></label></form><p class="small">The key is never saved or exported. It is sent only to EODHD for the requests you choose.</p>
+<form id="apiKeyForm" autocomplete="off"><label class="field">EODHD API key<input id="apiKey" name="eodhd_api_token" type="password" autocomplete="new-password" placeholder="Enter your key for this refresh"></label></form><p class="small">The key is never saved or exported by the app. It is sent through the authenticated Supabase relay to EODHD for the requests you choose.</p>
 <div class="btn-row select-actions"><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
 <div class="coverage-actions"><p id="refreshCoverage" class="small"></p><button class="btn outline small-btn" id="coverageExport">Export coverage CSV</button></div><form id="refreshSearchForm" role="search" autocomplete="off"><label class="field">Find ETFs<input id="refreshSearch" name="etf_refresh_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ticker or exposure"></label></form><div class="select-list" id="refreshList"></div>
-<div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Browser refresh depends on provider CORS. If blocked, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
+<div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Website refresh uses the private Supabase relay. If it is unavailable, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
 </div></dialog>
 <dialog id="methodDialog" class="dialog"><div class="dialog-header"><div><h2>Methodology</h2><p>Frozen research checkpoint 16</p></div><button class="icon-btn" data-close="methodDialog" aria-label="Close methodology">×</button></div><div class="dialog-body prose">
 <h3>Tactical range</h3><p>Lower = average of the preceding six completed monthly closes. Upper = 103% of the preceding three-month average. Both are converted to current quote units. Below the lower boundary is recovery watch; inside is a candidate; above is neutral. Only funds with 12 accepted preceding months are ranked. The 3% factor is a fixed exploratory assumption.</p>
@@ -436,7 +436,7 @@ async function refresh(data,tickers,key,save,progress=()=>{},transport=get,now=M
    try{await save(data);}catch(e){data.snapshots[t].pop();data.settings.snapshotMode=oldMode;throw Error('Shared database write failed; previous data retained');}
    results.push({ticker:t,ok:true,message:s.daily.length+' daily closes stored'+(merged?' (overlap-checked extension)':shortened?' (older vintage retained separately)':'')});
   }catch(e){let message=String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]');results.push({ticker:t,ok:false,message});
-   if(/HTTP (?:401|402|403|429)|network|database/i.test(message))break;
+   if(/HTTP (?:401|402|403|429|5\d\d)|network|database|refresh relay/i.test(message))break;
   }
  }
  return results;
@@ -583,8 +583,21 @@ function client(fetcher=globalThis.fetch,clock=()=>Date.now()){
    revision=target;return revision;
   }catch(e){locked=true;throw e;}finally{writing=false;}
  }
+ async function provider(path,params,key){
+  let r;
+  try{r=await db('/functions/v1/etf-refresh',{method:'POST',body:{path,params,key}});}
+  catch(e){
+   if(e.status===404)throw Error('Refresh relay not deployed. Deploy etf-refresh in Supabase first.');
+   if(e.status===403)throw Error('Refresh relay access denied (check owner configuration).');
+   if(e.status===503)throw Error('Refresh relay unavailable (check owner configuration).');
+   throw Error('Refresh relay network or authentication failure. Check deployment and sign in again.');
+  }
+  if(r?.ok===true&&Array.isArray(r.data))return r.data;
+  if(r?.ok===false&&Number.isInteger(r.providerStatus)&&r.providerStatus>=400&&r.providerStatus<=599)throw Error('Provider request failed (HTTP '+r.providerStatus+')');
+  throw Error('Provider network or invalid response through refresh relay.');
+ }
  async function signOut(){const t=session?.token;session=null;revision=null;locked=false;if(t)try{await request('/auth/v1/logout?scope=local',{method:'POST',token:t});}catch{}}
- return {signIn,load,initialize,save,signOut};
+ return {signIn,load,initialize,save,signOut,provider};
 }
 return {client,URL_BASE,KEY};
 });
@@ -654,6 +667,7 @@ async function open(){
    catch(e){status('Not saved · reload shared data');throw e;}
   },
   restore:(input,current)=>S.restoreBackup(input,seed,current),
+  provider:(path,params,key)=>c.provider(path,params,key),
   async reload(){try{const r=await c.load();if(!r)throw Error('Shared database is empty.');const d=reloadState(r);status('Shared data loaded');return d;}catch(e){status('Reload failed');throw e;}},
   async logout(){await c.signOut();location.reload();}
  };
@@ -900,7 +914,7 @@ $('refreshList').onchange=e=>{let t=e.target.dataset.refresh;if(!t)return;e.targ
 $('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('refreshDialog').addEventListener('close',()=>{$('apiKey').value='';});
 $('runRefresh').onclick=async()=>{
  if(busy)return;if(database.mode==='Memory only'){message('refreshMsg','Persistent storage is unavailable. Use the native app or another browser profile.',true);return;}let key=$('apiKey').value;busy=true;refreshList();message('refreshMsg','Preparing refresh…');$('refreshResults').innerHTML='';
- try{let results=await R.refresh(data,[...selected],key,async d=>database.save(d),v=>message('refreshMsg',v));
+ try{let results=await R.refresh(data,[...selected],key,async d=>database.save(d),v=>message('refreshMsg',v),database.provider);
  $('refreshResults').innerHTML=results.map(r=>'<li>'+esc(r.ticker)+' · '+esc(r.message)+'</li>').join('');
  const notRun=selected.size-results.length;message('refreshMsg',results.filter(x=>x.ok).length+' histories saved · '+results.filter(x=>!x.ok).length+' skipped/failed · '+notRun+' not attempted. No automatic retry.');render();
  }catch(e){message('refreshMsg',String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]'),true);}
