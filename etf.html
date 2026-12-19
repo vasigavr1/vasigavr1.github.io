@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>ETF Valuation</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://eodhd.com https://qtvtnrxbunejasosjcpe.supabase.co; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'"><meta name="description" content="Private offline ETF valuation research dashboard">
+<style>:root{--ink:#17263a;--nav:#102a43;--muted:#60748a;--line:#dfe7ed;--bg:#f4f7f9;--white:#fff;--green:#107d61;--green-bg:#e2f5ee;--amber:#9a630d;--amber-bg:#fff2d6;--slate:#50677b;--red:#a34242;--shadow:0 6px 24px rgba(20,40,60,.07);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;color:var(--ink);font-synthesis:none;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6ab5dc;outline-offset:2px}h1,h2,h3,p{margin:0}button{white-space:nowrap}a{color:inherit}.topbar{background:var(--nav);color:white;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #16364b20}.top-inner{max-width:1450px;margin:auto;padding:17px 30px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;gap:13px;align-items:center}.brand h1{font-size:20px;letter-spacing:-.4px;font-weight:650}.brand p{margin-top:2px;font-size:11px;color:#b9c9d8;letter-spacing:.04em}.logo{width:37px;height:37px;border:1px solid #748b9e;border-radius:10px;display:flex;gap:4px;align-items:end;justify-content:center;padding-bottom:8px}.logo i{width:5px;border-radius:2px;background:#95dfc8;height:11px}.logo i:nth-child(2){height:18px}.logo i:nth-child(3){height:23px}.top-actions{display:flex;align-items:center;gap:10px}.local-status{font-size:11px;color:#c6d9e7;margin-right:8px}.btn{border:1px solid transparent;border-radius:7px;min-height:37px;padding:8px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .12s}.btn.primary{background:#08775e;color:white;border-color:#08775e}.btn.primary:hover{background:#075e4c}.topbar .btn.primary{background:#43b5a0;color:#092f2b;border-color:#43b5a0}.topbar .btn.primary:hover{background:#70d3bf}.btn.secondary{border-color:#5a7187;background:#173650;color:#fff}.btn.outline{border-color:#cedbe4;color:#214358;background:#fff}.btn.outline:hover{background:#f0f6f7}.text-btn{background:none;border:0;color:#0b7964;font-weight:600;padding:5px 0}.text-btn:hover{text-decoration:underline}.shell{max-width:1450px;margin:auto;padding:29px 30px 22px}.intro{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:19px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#5a728b;margin-bottom:5px}.intro h2{font-size:29px;letter-spacing:-1px;font-weight:650;line-height:1.2}.intro p{font-size:13px;color:var(--muted);margin-top:6px}.mode-switch{padding:4px;background:#e6edf2;border-radius:9px;display:flex;gap:4px;align-self:center;flex-shrink:0}.mode-switch button{border:0;background:transparent;color:#536b7d;border-radius:6px;padding:9px 13px;font-weight:600;font-size:13px}.mode-switch button.active{background:#fff;box-shadow:0 1px 5px #253b5220;color:var(--ink)}.mode-switch span{color:var(--muted);font-size:11px;font-weight:500;margin-left:4px}.notice{border:1px solid #d5e0e8;background:#edf4f8;border-radius:8px;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:14px;color:#43647b;font-size:12px;line-height:1.5}.notice strong{color:#2c4b65;font-weight:650}.notice .text-btn{flex-shrink:0;font-size:12px}.notice.mini{display:block;margin-bottom:15px}.notice.mini p{margin-top:5px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0 20px}.stat{background:white;border:1px solid var(--line);border-radius:9px;padding:15px 17px;box-shadow:0 2px 6px #19344a05}.stat-label{color:var(--muted);font-size:12px;font-weight:600}.stat-val{font-size:28px;font-weight:650;letter-spacing:-.8px;line-height:1.3;margin:3px 0;font-variant-numeric:tabular-nums}.stat-val.good{color:var(--green)}.stat-val.warning{color:var(--amber)}.stat-val.muted{color:var(--slate)}.stat-caption{color:#748697;font-size:11px}.panel{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);overflow:hidden}.panel-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;gap:10px}.panel-header h3{font-size:19px;letter-spacing:-.3px}.panel-header h3 span{font-size:12px;font-weight:500;color:var(--muted);margin-left:7px}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:2px;display:inline-block;background:#dce6ee}.dot.candidate{background:#9cd9c4}.dot.recovery{background:#efd19d}.dot.review{background:#f0b7b7}.dot.current{background:#163b56;border-radius:50%}.filters{display:flex;align-items:center;gap:10px;padding:0 20px 15px}.search{display:flex;align-items:center;border:1px solid #d6e0e8;border-radius:7px;flex:1;min-width:160px;padding:0 11px;gap:8px;background:#fdfefe}.search span{font-size:21px;color:#7890a3;line-height:1}.search input{padding:10px 0;width:100%;border:0;background:transparent;outline:0}.search:focus-within{box-shadow:0 0 0 2px #a4d5e4}.control{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}select,input[type=number],input[type=password]{border:1px solid #cedbe4;border-radius:7px;background:white;color:var(--ink);padding:10px;font-size:13px}select{max-width:100%}.control select{min-width:140px;padding:9px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:fixed}thead{background:#f1f5f8;color:#5b7183}th{font-size:11px;text-align:left;font-weight:650;padding:11px 12px;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}th:first-child{width:25%;padding-left:20px}th:nth-child(2){width:14%}th:nth-child(3){width:31%}th:nth-child(4){width:10%}th:nth-child(5){width:17%}th:last-child{width:3%;padding-right:17px}td{padding:13px 12px;border-bottom:1px solid #e8edf1;vertical-align:middle}td:first-child{padding-left:20px}td:last-child{padding-right:17px}tr:last-child td{border-bottom:0}tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover{background:#f5f9fa}tbody tr:focus-within{background:#f5f9fa}.ticker{font-size:14px;font-weight:700;letter-spacing:.02em;display:inline-flex;gap:8px;align-items:center}.ticker b{font-size:10px;color:#107d61;background:#e3f3ed;padding:2px 5px;border-radius:4px;font-weight:650}.exposure{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:3px;white-space:normal}.num{text-align:right;font-variant-numeric:tabular-nums}.price{font-size:15px;font-weight:650;white-space:nowrap}.date{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap}.range-cell{min-width:120px}.range-text{display:flex;justify-content:space-between;align-items:center;gap:4px;color:#526b7a;font-size:11px;font-variant-numeric:tabular-nums;margin:4px 0 3px}.track{height:13px;position:relative;background:#e1e8ed;border-radius:4px;isolation:isolate;margin-top:5px;overflow:visible}.track .seg{position:absolute;height:100%;top:0;z-index:1}.track .left{background:#edd9b7;border-radius:4px 0 0 4px}.track .center{background:#9dd6c2}.track .right{background:#e2e8ee;border-radius:0 4px 4px 0}.track.long .left{background:#9dd6c2}.track.long .center{background:#e2e8ee}.track.long .right{background:#f1c3c0}.track .marker{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#153b56;z-index:2;transform:translateX(-1px);box-shadow:0 0 0 1px #fff}.range-unavailable{font-size:11px;color:#8796a2}.percent{font-weight:650;font-size:13px;white-space:nowrap}.percent.good{color:var(--green)}.percent.warn{color:var(--amber)}.status{font-size:11px;font-weight:650;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:5px;white-space:nowrap;line-height:1.25;color:#587085;background:#edf2f6}.status.candidate,.status.support{color:#0a7759;background:#dff3ea}.status.recovery{color:#92600f;background:var(--amber-bg)}.status.review{color:#973b3b;background:#fae3e1}.status.stale{color:#92600f;background:var(--amber-bg)}.status.unavailable,.status.insufficient,.status.infeasible{color:#7b8b99;background:#f0f3f5}.status-note{font-size:10px;color:#7a8a99;margin-top:4px;line-height:1.3}.detail-trigger{border:0;background:none;color:#64839b;font-weight:700;font-size:20px;padding:2px;cursor:pointer}.empty{padding:30px;text-align:center;color:var(--muted)}.table-foot{display:flex;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.disclaimer{font-size:11px;color:#718395;margin-top:17px;line-height:1.5}.footer{max-width:1450px;margin:auto;padding:0 30px 20px;display:flex;justify-content:space-between;color:#7890a0;font-size:11px}.dialog{width:min(600px,calc(100vw - 28px));max-height:calc(100dvh - 45px);border:1px solid #d7e1e8;border-radius:13px;box-shadow:0 16px 70px #112c4850;padding:0;color:var(--ink);background:white;overflow:hidden}.dialog::backdrop{background:#0d243c86}.dialog.detail{width:min(780px,calc(100vw - 28px))}.dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 23px 16px;border-bottom:1px solid var(--line);background:#fdfefe}.dialog-header h2{font-size:22px;letter-spacing:-.6px}.dialog-header p{margin-top:4px;font-size:12px;color:var(--muted)}.icon-btn{width:34px;height:34px;border:1px solid #d8e2e9;border-radius:7px;background:white;font-size:24px;color:#536b7d;line-height:1}.dialog-body{padding:20px 23px;max-height:calc(100dvh - 155px);overflow-y:auto}.dialog-body h3{font-size:15px;font-weight:650;margin-bottom:8px}.small{color:var(--muted);font-size:12px;line-height:1.55;margin:6px 0 12px}.field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;margin-bottom:13px;color:#465e72}.field input,.field select{width:100%;min-height:40px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-msg{font-size:12px;line-height:1.45;margin:10px 0;color:#0b7964;white-space:pre-wrap;overflow-wrap:anywhere}.form-msg.err{color:#a34242}.check{display:flex;align-items:center;gap:7px;font-size:12px;color:#536b7d;margin:12px 0}.check input{accent-color:#078567}.btn-row{display:flex;gap:10px;flex-wrap:wrap}.file-btn{position:relative;cursor:pointer}.file-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file-btn:focus-within{outline:3px solid #6ab5dc}hr{border:none;border-top:1px solid var(--line);margin:19px 0}.select-list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:7px;margin:12px 0;background:#fdfefe}.select-list label{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #e9eef2;cursor:pointer;font-size:12px}.select-list input{accent-color:#08775e}.select-list label:last-child{border:0}.select-list label .spacer{flex:1;color:#8192a0;text-align:right;font-size:11px}.small-btn{min-height:31px;padding:5px 10px;font-size:12px}.refresh-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.refresh-footer span{font-size:12px;color:var(--muted)}.results-list{margin:10px 0;padding-left:18px;color:var(--muted);font-size:12px}.results-list li{margin:4px 0}.prose p{font-size:13px;color:#526b7d;line-height:1.65;margin:0 0 16px}.quote-detail{display:flex;justify-content:space-between;gap:12px;align-items:center}.quote-detail .price{font-size:29px;letter-spacing:-.5px}.detail-section{margin:20px 0;padding-top:16px;border-top:1px solid var(--line)}.detail-section:first-child{margin-top:0}.range-detail{padding:13px 3px 7px}.range-detail .track{height:20px}.range-detail .range-text{font-size:13px}.chart-wrap{padding:7px 0 0}.chart-wrap canvas{width:100%;height:160px;display:block}.chart-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:4px}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:9px 0}.detail-grid div{background:#f3f7fa;border-radius:7px;padding:11px 10px;min-width:0}.detail-grid span{display:block;color:#637c8e;font-size:11px}.detail-grid strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}.detail-note{color:var(--muted);font-size:12px;line-height:1.5;margin:6px 0}.data-note{font-size:11px;color:#6c8293;line-height:1.5;overflow-wrap:anywhere}.data-note button{white-space:normal}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;background:#173e4b;color:white;padding:11px 18px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);display:none;max-width:90vw}#toast.show{display:block}
+@media(min-width:1450px){.shell,.top-inner,.footer{padding-left:42px;padding-right:42px}}
+@media(max-width:900px){.top-inner{padding:13px 17px}.shell{padding:22px 17px}.footer{padding:0 17px 20px}.local-status{display:none}.stat{padding:12px}.stat-val{font-size:25px}.stat-caption{font-size:10px}th:first-child{width:23%}th:nth-child(2){width:16%}th:nth-child(3){width:29%}th:nth-child(4){width:11%}th:nth-child(5){width:17%}td,th{padding-left:9px;padding-right:9px}td:first-child,th:first-child{padding-left:14px}.status{white-space:normal}.panel-header,.filters{padding-left:14px;padding-right:14px}}
+@media(max-width:650px){.top-inner{padding:12px 13px;gap:7px}.brand{gap:7px}.brand h1{font-size:17px}.brand p{font-size:10px}.logo{width:30px;height:30px;border-radius:7px;padding-bottom:5px}.logo i{width:4px}.logo i:nth-child(3){height:20px}.top-actions{gap:6px}.top-actions .btn{font-size:11px;padding:8px 9px;min-height:35px}.top-actions .btn.primary span{display:none}.shell{padding:19px 13px 15px}.intro{display:block;margin-bottom:13px}.intro h2{font-size:24px}.intro p{margin-top:4px}.mode-switch{margin-top:13px;display:flex;width:100%}.mode-switch button{flex:1;padding:9px 7px}.notice{align-items:flex-start;display:block;padding:10px 12px}.notice .text-btn{margin-top:4px}.stats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 15px}.stat{padding:10px 12px}.stat-label{font-size:11px}.stat-val{font-size:25px;margin:2px 0}.stat-caption{line-height:1.3}.panel-header{padding:14px 12px 10px}.panel-header h3{font-size:17px}.panel-header .btn{font-size:11px;padding:7px 10px;min-height:32px}.legend{font-size:10px;gap:8px;margin-top:6px}.filters{display:grid;grid-template-columns:1fr 1fr;padding:0 12px 12px;gap:8px}.search{grid-column:span 2;min-width:0}.search input{font-size:12px}.control{gap:5px;font-size:10px}.control span{display:none}.control select{width:100%;min-width:0;font-size:12px;padding:8px}.table-wrap{overflow:visible}table,tbody{display:block;width:100%}thead{display:none}tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name price" "band band" "status distance";padding:13px 12px;gap:8px;border-top:1px solid var(--line);align-items:center}tbody tr:last-child{border-bottom:0}td,td:first-child,td:last-child{padding:0;border:0;display:block;min-width:0}.namecell{grid-area:name}.pricecell{grid-area:price;text-align:right}.range-cell{grid-area:band}.distancecell{grid-area:distance;text-align:right}.statuscell{grid-area:status}.arrowcell{display:none}td .exposure{font-size:11px;margin-top:2px}.ticker{font-size:14px}.price{font-size:15px}.status{font-size:11px;padding:4px 7px}.status-note{display:inline-block;margin:0 0 0 5px;font-size:10px}.range-text{font-size:11px;margin-top:4px}.track{height:13px}.percent{font-size:12px}.distancecell::before{content:attr(data-label);color:var(--muted);font-size:10px}.distancecell.nodistance::before{content:""}.range-unavailable{display:block;padding:3px 0}.table-foot{padding:11px 12px;font-size:10px}.disclaimer{margin-top:12px}.footer{padding:0 13px 17px}.dialog{width:calc(100vw - 14px);border-radius:10px;max-height:calc(100dvh - 24px)}.dialog-header{padding:15px 15px 13px}.dialog-header h2{font-size:20px}.dialog-body{padding:16px 15px;max-height:calc(100dvh - 120px)}.dialog.detail{width:calc(100vw - 14px)}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid div{padding:10px}.grid2{gap:8px}.empty{grid-column:1/-1}.quote-detail .price{font-size:25px}.detail-note{font-size:11px}}
+@media(max-width:370px){.brand p{display:none}.brand h1{font-size:15px}.logo{display:none}.top-actions .btn{padding:6px 8px}.intro h2{font-size:21px}.stat-label{font-size:10px}}
+
+@media(max-width:900px){.local-status.memory-warning{display:inline;font-size:9px;max-width:65px;white-space:normal}}
+
+.fund-update{margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafcfd}
+.fund-update summary{cursor:pointer;color:#28576c;font-weight:650;font-size:12px}
+.field input[type=date],.field input[type=text]{min-width:0;border:1px solid #cedbe4;border-radius:7px;background:white;color:var(--ink);padding:10px;font-size:13px;font-family:inherit}
+
+/* Price history is independent of the model's valuation range. */
+.history-note{padding:0 20px 11px;color:var(--muted);font-size:11px;line-height:1.4}
+.history-mini{max-width:260px;min-width:0}
+.history-mini canvas{display:block;width:100%;height:34px;margin-bottom:5px}
+.history-values{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.history-values span:last-child{text-align:right}
+.history-values small{display:block;font-size:10px;color:var(--muted);line-height:1.1}
+.history-values b{display:block;font-size:12px;font-weight:650;margin-top:3px;white-space:nowrap}
+.history-quality{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.2}
+.history-detail{margin:8px 0 16px}
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:12px}
+.chart-toolbar strong{font-size:13px}
+.chart-toolbar select{padding:6px 12px;min-width:85px}
+.chart-caption span:nth-child(2){font-weight:600;text-align:center}
+#chartCoverage{text-align:center;margin-top:7px}
+@media(min-width:901px){
+ th:first-child{width:19%}th:nth-child(2){width:11%}th:nth-child(3){width:21%}th:nth-child(4){width:25%}th:nth-child(5){width:8%}th:nth-child(6){width:13%}th:last-child{width:3%}
+ th{white-space:normal}.history-cell{padding-right:16px}.status{white-space:normal}
+ .control select#historyPeriod{min-width:105px}
+}
+@media(max-width:900px){
+ .history-note{padding:0 14px 10px}
+ .table-wrap{overflow:visible}table,tbody{display:block;width:100%}thead{display:none}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name price" "history history" "band band" "status distance";padding:14px;gap:10px;border-top:1px solid var(--line);align-items:center}
+ td,td:first-child,td:last-child{padding:0;border:0;display:block;min-width:0}
+ .namecell{grid-area:name}.pricecell{grid-area:price;text-align:right}.history-cell{grid-area:history;padding:10px 0;border-top:1px solid #e8edf1;border-bottom:1px solid #e8edf1}.range-cell{grid-area:band}.distancecell{grid-area:distance;text-align:right}.statuscell{grid-area:status}.arrowcell{display:none}
+ .history-mini{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:13px;align-items:center}
+ .history-mini canvas{height:42px;margin:0;grid-row:1/3}
+ .history-quality{grid-column:2}
+ .history-values b{font-size:12px}
+ .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.search{grid-column:1/-1}.control{display:block}.control span{display:block;margin-bottom:4px;font-size:11px}.control select{width:100%;min-width:0;font-size:12px;padding:8px 5px}
+ .history-note{padding:0 12px 10px}
+ .chart-caption{gap:5px;font-size:10px;flex-wrap:wrap}
+}
+
+/* Zoomed price charts: enough vertical room for labels and meaningful moves. */
+.history-mini{max-width:290px}
+.history-mini canvas{height:92px;margin-bottom:8px}
+.chart-wrap canvas{height:240px}
+.chart-caption span:nth-child(2){font-weight:400;text-align:right}
+@media(max-width:900px){
+ .history-mini{max-width:none;display:block}
+ .history-mini canvas{height:112px;margin:0 0 8px;display:block;width:100%}
+ .history-quality{margin-top:5px}
+ .chart-wrap canvas{height:220px}
+}
+
+/* Valuation thresholds are marked at the exact color changes. */
+.valuation-scale{position:relative;min-width:0;width:100%;padding:0 1px}
+.valuation-scale .track{height:20px;margin-top:0;border-radius:4px}
+.valuation-scale .boundary-lane{height:24px;position:relative;overflow:visible}
+.boundary-lane .boundary-label{position:absolute;left:var(--at);font-size:11px;font-weight:650;line-height:16px;white-space:nowrap;color:#203e52;font-variant-numeric:tabular-nums}
+.boundary-label.align-center{transform:translateX(-50%)}
+.boundary-label.align-left{transform:none}
+.boundary-label.align-right{transform:translateX(-100%)}
+.boundary-lane.lower .boundary-label{top:0}
+.boundary-lane.upper .boundary-label{bottom:0}
+.boundary-guide{position:absolute;left:var(--at);width:1px;background:#546e7d;transform:translateX(-.5px);height:9px;z-index:3;pointer-events:none}
+.boundary-lane.lower .boundary-guide{bottom:-2px}
+.boundary-lane.upper .boundary-guide{top:-2px}
+.valuation-scale .track .marker{top:-1px;bottom:-1px;width:3px;box-shadow:0 0 0 1px white;border-radius:1px}
+.range-detail .valuation-scale .track{height:24px}
+.range-detail .boundary-label{font-size:13px}
+@media(max-width:900px){.valuation-scale .track{height:20px}.boundary-lane .boundary-label{font-size:12px}.range-detail .boundary-label{font-size:13px}}
+
+/* Concise, mode-specific explanations of the valuation bar. */
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px;margin:0;padding:0 20px 16px}
+.legend-item{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.legend-item .dot{width:12px;height:12px;flex-shrink:0;margin-top:3px}
+.legend-item strong{display:block;color:var(--ink);font-size:11px;font-weight:650;line-height:1.35}
+.legend-item span{display:block;font-size:11px;color:var(--muted);line-height:1.4;margin-top:3px}
+@media(max-width:900px){.legend{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 13px;gap:10px 14px}}
+@media(max-width:420px){.legend{grid-template-columns:1fr;padding:0 12px 12px;gap:8px}.legend-item span{margin-top:1px}}
+
+[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:650px){.topbar .top-actions{max-width:68%}.topbar .top-actions .btn{font-size:10px;padding:5px 7px;min-height:30px}.topbar .brand{align-self:flex-start}}</style></head>
+<body><section class="cloud-gate" id="cloudGate">
+<div class="cloud-card"><div class="eyebrow">PRIVATE RESEARCH</div><h1>ETF Valuation</h1>
+<p>Sign in to your shared ETF database.</p>
+<form id="cloudLogin"><label class="field">Email<input id="cloudEmail" type="email" autocomplete="username" required></label>
+<label class="field">Password<input id="cloudPassword" type="password" autocomplete="current-password" required></label>
+<button class="btn primary" id="cloudLoginButton" type="submit">Sign in</button></form>
+<form id="cloudInit" hidden><label class="field">Private research seed (JSON)<input id="cloudSeed" type="file" accept=".json,application/json" required></label>
+<button class="btn primary" id="cloudInitButton" type="submit">Initialize private database</button></form>
+<p id="cloudMessage" role="status" aria-live="polite"></p>
+</div></section><div id="appShell" hidden>
+<header class="topbar"><div class="top-inner"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>ETF Valuation</h1><p>Personal research</p></div></div><div class="top-actions"><span class="local-status" id="storageStatus">Opening shared database…</span><button class="btn secondary" id="cloudReload">Reload data</button><button class="btn secondary" id="cloudLogout">Sign out</button><button class="btn secondary" id="settingsOpen">Settings</button><button class="btn primary" id="refreshOpen"><span aria-hidden="true">↻</span> Refresh data</button></div></div></header>
+<main class="shell"><div class="cloud-sync" id="cloudSync" role="status" aria-live="polite"></div>
+<section class="intro"><div><div class="eyebrow" id="asofLabel">RESEARCH SNAPSHOT</div><h2>Explore entry opportunities</h2><p id="subtitle">Price-based ranges for 3–6 month decisions.</p></div><div class="mode-switch" role="group" aria-label="Valuation mode"><button class="active" data-mode="tactical" aria-pressed="true">Tactical <span>3–6m</span></button><button data-mode="long" aria-pressed="false">Long-term <span>10y</span></button></div></section>
+<div id="snapshotBanner" class="notice"><div><strong>Research snapshot</strong><span> Archived prices are dated 18 Dec 2026. Switch to latest mode for live-date freshness checks.</span></div><button id="snapshotToggle" class="text-btn">Use latest data</button></div>
+<section class="stats" aria-label="Coverage"><div class="stat"><div class="stat-label">Covered ETFs</div><div class="stat-val" id="coveredCount">–</div><div id="coveredCaption" class="stat-caption">Price ranges available</div></div><div class="stat"><div class="stat-label" id="candidateLabel">Entry candidates</div><div class="stat-val good" id="candidateCount">–</div><div class="stat-caption" id="candidateCaption">Within research range</div></div><div class="stat"><div class="stat-label" id="watchLabel">Recovery watch</div><div class="stat-val warning" id="watchCount">–</div><div class="stat-caption" id="watchCaption">Below recent trend</div></div><div class="stat"><div class="stat-label">Awaiting data</div><div class="stat-val muted" id="pendingCount">–</div><div class="stat-caption" id="pendingCaption">No usable valuation</div></div></section>
+<section class="panel">
+<div class="panel-header"><div><h3>ETF universe <span id="visibleCount"></span></h3></div><button id="exportPanel" class="btn outline">Export CSV</button></div>
+<div class="legend" id="legend" aria-label="Valuation color guide"></div>
+<div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search ticker, name or exposure" aria-label="Search ETFs"></label><label class="control"><span>Show</span><select id="filter"><option value="all">All ETFs</option><option value="covered">With valuation</option><option value="candidate">Entry candidates</option><option value="recovery">Recovery watch</option><option value="above">Above range</option><option value="unavailable">Unavailable</option></select></label><label class="control"><span>Sort by</span><select id="sort"><option value="opportunity">Opportunity</option><option value="ticker">Ticker A–Z</option><option value="distance">Distance to ceiling</option></select></label><label class="control"><span>Chart</span><select id="historyPeriod" aria-label="Price chart period"><option value="1m">1 month</option><option value="6m">6 months</option><option value="1y" selected>1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select></label></div>
+<div class="history-note">Charts zoom to each ETF’s selected-period low and high. 52w range uses daily adjusted closes; older charts may use month ends.</div>
+<div class="table-wrap"><table aria-label="ETF valuation table"><thead><tr><th>ETF / exposure</th><th class="num">Last close</th><th class="history-heading">Price history &amp; 52w range</th><th id="rangeHeading">Provisional entry range</th><th class="num" id="distanceHeading">vs upper</th><th>Status</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Loading research data…</td></tr></tbody></table></div>
+<div class="table-foot"><span id="footerCount"></span><span>All prices in EUR · Xetra</span></div>
+</section>
+<p class="disclaimer">Research estimates only. Entry ranges had mixed historical results; they are not forecasts or instructions to trade. No automatic orders.</p>
+</main>
+<footer class="footer"><span>ETF Valuation · v0.6 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
+<dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
+<dialog id="settingsDialog" class="dialog"><div class="dialog-header"><div><h2>Settings</h2><p>Shared preferences and data backup</p></div><button class="icon-btn" data-close="settingsDialog" aria-label="Close settings">×</button></div><div class="dialog-body">
+<form id="settingsForm"><label class="field">Transaction fee per side (%)<input type="number" id="feeInput" min="0" max="9.99" step="0.05" required></label><div class="grid2"><label class="field">Long-term entry CAGR (%)<input type="number" id="supportInput" min="-99" max="99" step="0.1" required></label><label class="field">Long-term review CAGR (%)<input type="number" id="reviewInput" min="-99" max="99" step="0.1" required></label></div><p class="small">Long-term policy values are illustrative and do not constrain tactical entries.</p><button class="btn primary" type="submit">Save settings</button><div class="form-msg" id="settingsMsg" role="status"></div></form>
+<hr><h3>Private shared database</h3><p class="small">Market data and preferences are shared across your signed-in devices. Export a backup periodically.</p><div class="btn-row"><button id="backupExport" class="btn outline">Export backup JSON</button><label class="btn outline file-btn">Import backup<input type="file" id="backupImport" accept=".json,application/json"></label></div><div class="form-msg" id="backupMsg" role="status"></div>
+<hr><h3>Manual price import</h3><p class="small">Import authorized daily CSV for the selected EUR Xetra listing. Columns: date, close, adjusted_close. Confirm the ISIN, venue and currency before importing.</p><label class="field">ETF<select id="importTicker"></select></label><div class="small" id="importIdentity"></div><label class="check"><input id="importConfirm" type="checkbox"> I confirm the file matches this exact listing.</label><label class="btn outline file-btn">Choose CSV<input type="file" id="priceImport" accept=".csv,text/csv"></label><div class="form-msg" id="importMsg" role="status"></div>
+</div></dialog>
+<dialog id="refreshDialog" class="dialog"><div class="dialog-header"><div><h2>Refresh price history</h2><p>Manual EODHD update. No AI or background requests.</p></div><button class="icon-btn" data-close="refreshDialog" id="refreshClose" aria-label="Close refresh">×</button></div><div class="dialog-body">
+<div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Other devices may have used part of the allowance.</p></div>
+<label class="field">EODHD API key<input id="apiKey" type="password" autocomplete="off" placeholder="Enter your key for this refresh"></label><p class="small">The key is never saved or exported. It is sent only to EODHD for the requests you choose.</p>
+<div class="btn-row select-actions"><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Select covered</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
+<div class="select-list" id="refreshList"></div>
+<div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Browser refresh depends on provider CORS. If blocked, import authorized CSV in Settings. Successful changes are saved in the shared database.</p>
+</div></dialog>
+<dialog id="methodDialog" class="dialog"><div class="dialog-header"><div><h2>Methodology</h2><p>Frozen research checkpoint 16</p></div><button class="icon-btn" data-close="methodDialog" aria-label="Close methodology">×</button></div><div class="dialog-body prose">
+<h3>Tactical range</h3><p>Lower = average of the preceding six completed monthly closes. Upper = 103% of the preceding three-month average. Both are converted to current quote units. Below the lower boundary is recovery watch; inside is a candidate; above is neutral. Only funds with 12 accepted preceding months are ranked. The 3% factor is a fixed exploratory assumption.</p>
+<h3>Evidence</h3><p>In the 2025–26 monthly replay, candidates ended positive 75.5% and 87.2% of the time at 3 and 6 months, compared with 72.1% and 81.5% for all entries. Earlier periods and daily sensitivity were mixed. Observations overlap and are correlated. These are historical outcomes, not forecast probabilities.</p>
+<h3>Fundamental context</h3><p>Dated earnings, growth, income, drag and FX assumptions produce conditional scenarios independently of the tactical range. Flat-anchor-multiple six-month references and optional 10-year return-policy cutoffs are not predictions. Missing or stale fundamentals remain unavailable.</p>
+<h3>+5% review</h3><p>In the recent daily replay, a hypothetical next-close sale after a 5% net gain increased positive six-month outcomes from 77.4% to 86.7%, but mean return dropped from 8.09% to 4.01%. No automatic sale or static tactical sell price is inferred.</p>
+<h3>Data and privacy</h3><p>19 overlap-checked histories and 20 pending funds at research freeze. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. No API credentials are stored in the shared database. Price data is for personal research. Current tax eligibility is not determined here.</p>
+</div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>/* Shared deterministic model. Frozen CP16 rules; no UI/network dependency. */
+(function(root,factory){const v=factory();if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFModel=v;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const VERSION='tactical-1.0-cp16',DAY=86400000;
+const positive=x=>Number.isFinite(x)&&x>0;
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const days=(a,b)=>(Date.parse(a)-Date.parse(b))/DAY;
+const today=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const prevMonths=(d,n)=>{const [y,m]=d.slice(0,7).split('-').map(Number),i=y*12+m-1;return Array.from({length:n},(_,j)=>{let x=i-n+j;return String(Math.floor(x/12)).padStart(4,'0')+'-'+String(x%12+1).padStart(2,'0');});};
+const monthEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10);
+function validateSettings(s){
+ const fee=Number(s.fee),support=Number(s.support),review=Number(s.review);
+ if(![fee,support,review].every(Number.isFinite)||fee<0||fee>=.1||support<=review||review<=-1||support>=1||!['research','latest'].includes(s.snapshotMode))throw Error('Invalid settings');
+ return {fee,support,review,snapshotMode:s.snapshotMode};
+}
+function carry(g,y,drag,fx){if(![g,y,drag,fx].every(Number.isFinite)||Math.min(g,y,fx)<=-1||drag<0||drag>=1)throw Error('Invalid scenario');return (1+g)*(1+y)*(1-drag)/(1+fx);}
+function reviewPrice(price,fee=.001,target=.05,allIn=false){if(!positive(price)||!(fee>=0&&fee<1)||!Number.isFinite(target)||target<=-1)throw Error('Invalid basis');return price*(allIn?1:1+fee)/(1-fee)*(1+target);}
+function netGain(basis,price,fee=.001,allIn=false){return price/reviewPrice(basis,fee,0,allIn)-1;}
+function fundamental(f,p,qdate,daily,s){
+ if(!f)return null;
+ const a=f.anchor_date,r=f.ratio_date,A=+f.anchor_eur,M=+f.pe_trailing,an=daily.find(x=>x[0]===a);
+ if(!validDate(a)||!validDate(r)||days(qdate,a)<0||days(qdate,a)>45||days(qdate,r)<0||days(qdate,r)>45||Math.abs(days(a,r))>3||!an||!positive(A)||!positive(M)||Math.abs(an[1]/A-1)>.001||!['fund','benchmark'].includes(f.ratio_scope))return null;
+ const e=days(qdate,a)/365.25,y=+f.dividend_yield,d=+f.drag;
+ let w={},baseCarry;
+ for(const k of ['bear','base','bull']){
+  let C=carry(+f['growth_'+k],y,d,+f['fx_'+k]),m=+f['multiple_'+k];if(!positive(m))throw Error('Bad multiple');
+  if(k==='base')baseCarry=C;
+  w[k]=A/M*m*C**(10+e);
+ }
+ let ref=A*baseCarry**(.5+e)*(1-s.fee)/(1+s.fee),B=w.base/(1+s.support)**10,S=w.base/(1+s.review)**10;
+ if(![ref,B,S,...Object.values(w)].every(positive))throw Error('Bad scenario values');
+ return {anchorDate:a,ratioDate:r,anchor:A,pe:M,impliedPE:M*p/A,ref,flatGain:ref/p-1,plus5:ref/1.05,stressGain:ref*.81/p-1,rerateGain:ref*1.1/p-1,buy:B,sell:S,bear:(w.bear/p)**.1-1,base:(w.base/p)**.1-1,bull:(w.bull/p)**.1-1,status:p<=B?'support':p>=S?'review':'neutral'};
+}
+function chooseSnapshot(data,t,mode){
+ const snaps=data.snapshots[t]||[];
+ if(mode==='research')return snaps.find(x=>x.id==='research16-'+t)||null;
+ return snaps.slice().sort((a,b)=>{let n=b.daily.at(-1)[0].localeCompare(a.daily.at(-1)[0]);return n||String(b.retrievedAt).localeCompare(String(a.retrievedAt));})[0]||null;
+}
+function activeFundamental(data,t,mode){
+ const base=data.fundamentals[t];if(!base||mode==='research')return base||null;
+ const updates=(data.fundamentalUpdates?.[t]||[]).slice().sort((a,b)=>b.ratio_date.localeCompare(a.ratio_date)||String(b.recordedAt).localeCompare(String(a.recordedAt)));
+ return updates[0]&&updates[0].ratio_date>=base.ratio_date?updates[0]:base;
+}
+function makeFundamentalUpdate(data,t,input,asof=today()){
+ const f=data.fundamentals[t],u=data.registry.find(x=>x.ticker===t),snap=chooseSnapshot(data,t,'latest');
+ if(!f||!u||!snap)throw Error('A matched research template and verified price history are required');
+ const {anchorDate,ratioDate}=input,pe=Number(input.pe),source=String(input.source||'').trim();
+ const q=snap.daily.filter(x=>x[0]<=asof).at(-1),anchor=snap.daily.find(x=>x[0]===anchorDate);
+ if(!q||days(asof,q[0])>7||!validDate(anchorDate)||!validDate(ratioDate)||!anchor||anchorDate>q[0]||ratioDate>q[0]||days(q[0],anchorDate)>45||days(q[0],ratioDate)>45||Math.abs(days(anchorDate,ratioDate))>3||!positive(pe)||pe>1000||!source||source.length>600)throw Error('Use a recent matched trailing P/E, a date in verified daily prices, and a source');
+ if(ratioDate<f.ratio_date)throw Error('Use a newer ratio snapshot');
+ const row={...f,anchor_date:anchorDate,ratio_date:ratioDate,anchor_eur:String(anchor[1]),pe_trailing:String(pe),ratio_source:source,notes:f.notes+'; user-entered matched trailing ratio, original scenario assumptions retained',anchorSnapshotId:snap.id,recordedAt:new Date().toISOString()};
+ return row;
+}
+function evaluate(data,u,asof,settings){
+ const r={...u,state:'unavailable',reason:'Price history pending',close:null,quoteDate:null,lower:null,upper:null,distance:null,rank:null,monthlyCount:0,dailyCount:0,bandBasis:null,snapshot:null,fundamental:null,fundamentalStatus:'No matched valuation inputs',ratio:null,basis:data.basis[u.ticker]||null};
+ const s=chooseSnapshot(data,u.ticker,settings.snapshotMode),f=activeFundamental(data,u.ticker,settings.snapshotMode),ctx=data.ratioContext[u.ticker];r.ratio=f?{date:f.ratio_date,pe:+f.pe_trailing,scope:f.ratio_scope,source:f.ratio_source,notes:f.notes}:ctx?{date:ctx.ratio_date,pe:ctx.pe_trailing?+ctx.pe_trailing:null,forward:ctx.pe_forward?+ctx.pe_forward:null,scope:ctx.scope,source:ctx.source,notes:ctx.notes}:null;
+ if(r.ratio){const age=days(asof,r.ratio.date);r.ratio.fresh=age>=0&&age<=45;r.fundamentalStatus=r.ratio.fresh?'Dated ratio context only':'Ratio snapshot stale or future';}
+ if(!s){if(data.references[u.ticker]?.length)r.reason='Older monthly reference only; verified close pending';return r;}
+ let hist=s.daily.filter(x=>x[0]<=asof);if(!hist.length)return r;
+ const q=hist.at(-1),p=q[1],qdate=q[0];r.snapshot=s;r.close=p;r.quoteDate=qdate;r.dailyCount=hist.length;r.source=s.source;r.history=hist;
+ if(days(asof,qdate)>7){r.state='stale';r.reason='Cached close older than 7 calendar days';return r;}
+ const months=new Map(s.monthly.map(x=>[x[0],x])),keys=prevMonths(qdate,12);r.monthlyCount=keys.filter(k=>months.has(k)).length;
+ const last=keys.slice(-6).map(k=>months.get(k));
+ if(last.some(x=>!x)){r.state='insufficient';r.reason='Needs six consecutive completed month closes';}
+ else {
+  let inputs=last.map(x=>x[1]),scale=p/q[2],lo=mean(inputs)*scale,hi=1.03*mean(inputs.slice(-3))*scale;
+  if(![lo,hi,p,scale].every(positive)){r.state='unavailable';r.reason='Invalid price data';}
+  else if(lo>hi){r.state='infeasible';r.reason='No feasible entry range';}
+  else{r.lower=lo;r.upper=hi;r.distance=p/hi-1;r.state=p<lo?'recovery':p>hi?'above':'candidate';
+   r.bandBasis=last.every(x=>x[2]==='direct_adjusted_month_end')?'Direct completed month closes':last.some(x=>x[2]==='provider_month_end_candidate')?'Provider month-end proxy; calendar not certified':'Includes overlap-checked older references';
+   r.reason=r.monthlyCount<12?'Limited history; no normal rank':'Provisional price-based screen; mixed backtests';
+  }
+ }
+ if(f&&f.isin===u.isin){
+  try{r.fundamental=fundamental(f,p,qdate,hist,settings);}catch(e){r.fundamental=null;}
+  if(r.fundamental){r.fundamentalStatus='Conditional scenarios, not calibrated';
+   const z=r.fundamental;z.bandContext=r.lower===null?'No tactical range':z.ref>=r.upper?'Entire range supported in scenario':z.ref>=r.lower?'Part of range supported in scenario':'Scenario conflicts with range';
+   z.gainAtUpper=r.upper===null?null:z.ref/r.upper-1;
+   let ref=data.relative[u.ticker];z.historicalRef=ref&&ref.match==='exact'&&ref.asof===f.ratio_date&&Math.abs(+ref.current_pe-z.pe)<1e-8?z.anchor*+ref.reference_median/z.pe:null;
+  }else if(r.ratio?.fresh)r.fundamentalStatus='No valid matched price/ratio anchor';
+ }
+ if(r.basis&&positive(r.basis.price)){r.reviewPrice=reviewPrice(r.basis.price,settings.fee,.05,r.basis.allIn);r.netGain=netGain(r.basis.price,p,settings.fee,r.basis.allIn);r.profitReview=p>=r.reviewPrice;}
+ r.weakness=hist.length>21?q[2]<mean(hist.slice(-22,-1).map(x=>x[2])):null;
+ return r;
+}
+function panel(data,asof=null){const settings=validateSettings(data.settings),d=asof||(settings.snapshotMode==='research'?data.researchAsOf:today());if(!validDate(d))throw Error('Invalid evaluation date');
+ const rows=data.registry.map(u=>evaluate(data,u,d,settings));
+ rows.filter(r=>r.state==='candidate'&&r.monthlyCount>=12).sort((a,b)=>a.distance-b.distance||a.ticker.localeCompare(b.ticker)).forEach((r,i)=>r.rank=i+1);
+ return {asOf:d,settings,rows,modelVersion:VERSION};
+}
+// Display-only historical context. No effect on the CP16 valuation or ranks.
+const CHART_PERIODS={'1m':1,'6m':6,'1y':12,'2y':24,'5y':60};
+function monthsBefore(date,n){
+ const [y,m,d]=date.split('-').map(Number),t=new Date(Date.UTC(y,m-1-n,1));
+ t.setUTCDate(Math.min(d,new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate()));
+ return t.toISOString().slice(0,10);
+}
+function priceHistory(row,period='1y'){
+ const hist=row.history||[],n=CHART_PERIODS[period];
+ if(!n||!hist.length||!positive(row.close))return {points:[],partial:true,monthly:false,start:null,end:null,requestedStart:null};
+ const end=hist.at(-1)[0],requestedStart=monthsBefore(end,n),scale=row.close/hist.at(-1)[2],first=hist[0][0];
+ // Only the monthly observations accepted into this exact snapshot; never join
+ // incompatible older vintages, unrelated listings, or speculative references.
+ const monthly=n>12?(row.snapshot?.monthly||[]).filter(x=>['direct_adjusted_month_end','provider_month_end_candidate','older_monthly_proxy_overlap_accepted'].includes(x[2])).map(x=>[validDate(x[3])?x[3]:monthEnd(x[0]),x[1]*scale,'monthly']).filter(x=>x[0]<first&&x[0]>=requestedStart&&positive(x[1])):[];
+ const daily=hist.filter(x=>x[0]>=requestedStart&&x[0]<=end).map(x=>[x[0],x[2]*scale,'daily']);
+ const points=[...monthly,...daily].sort((a,b)=>a[0].localeCompare(b[0]));
+ const start=points[0]?.[0]||null,hasMonthly=points.some(x=>x[2]==='monthly');
+ const gap=(a,b)=>days(b[0],a[0])>(a[2]==='monthly'||b[2]==='monthly'?40:10);
+ const partial=!start||days(start,requestedStart)>(hasMonthly?35:7)||points.some((x,i)=>i>0&&gap(points[i-1],x));
+ return {points,start,end,requestedStart,partial,monthly:hasMonthly};
+}
+function closingRange52w(row){
+ const hist=row.history||[];
+ if(!hist.length||!positive(row.close))return null;
+ const end=hist.at(-1)[0],cutoff=new Date(Date.parse(end)-364*DAY).toISOString().slice(0,10),scale=row.close/hist.at(-1)[2];
+ const rows=hist.filter(x=>x[0]>=cutoff&&x[0]<=end);
+ const low=Math.min(...rows.map(x=>x[2]*scale)),high=Math.max(...rows.map(x=>x[2]*scale));
+ const partial=days(rows[0][0],cutoff)>7||rows.some((x,i)=>i>0&&days(x[0],rows[i-1][0])>10);
+ return {low,high,start:rows[0][0],end,partial,observations:rows.length};
+}
+function identityMatch(r,u){return String(r.Code).toUpperCase()===u.ticker&&String(r.ISIN||r.Isin).toUpperCase()===u.isin&&String(r.Exchange).toUpperCase()===u.venue&&String(r.Currency).toUpperCase()===u.currency&&String(r.Type).toUpperCase()==='ETF';}
+function normalizeBars(body,from,to){
+ if(!Array.isArray(body)||body.length<2||body.length>4000)throw Error('No usable price history returned');
+ let x=body.map(b=>{let d=b.date,raw=Number(b.close),adj=Number(b.adjusted_close);if(!validDate(d)||d<from||d>to||!positive(raw)||!positive(adj))throw Error('Invalid or out-of-range price observation');return [d,raw,adj];}).sort((a,b)=>a[0].localeCompare(b[0]));
+ for(let i=1;i<x.length;i++){let gap=days(x[i][0],x[i-1][0]);if(gap<=0||gap>10)throw Error('Duplicate dates or unexpected historical gap');}
+ return x;
+}
+function makeSnapshot(data,u,body,from,to,identity,source='EODHD'){
+ if(!identityMatch(identity,u))throw Error('Listing identity mismatch');
+ let daily=normalizeBars(body,from,to),last=daily.at(-1)[0];if(days(to,last)>7)throw Error('Provider history is stale; original snapshot retained');
+ let latest=chooseSnapshot(data,u.ticker,'latest');if(latest&&latest.daily.at(-1)[0]>last)throw Error('New snapshot is older than stored data');
+ let groups=new Map();
+ for(let b of daily)if(b[0].slice(0,7)<last.slice(0,7))groups.set(b[0].slice(0,7),b);
+ let direct=new Map();
+ for(let [m,b] of groups)if(days(monthEnd(m),b[0])>=0&&days(monthEnd(m),b[0])<=7)direct.set(m,[m,b[2],'provider_month_end_candidate',b[0],source+'; last observed session, calendar not certified']);
+ const older=new Map();
+ if(latest)for(let x of latest.monthly)older.set(x[0],x);
+ for(let x of data.references[u.ticker]||[])if(!older.has(x[0]))older.set(x[0],[x[0],x[1],'older_monthly_proxy_overlap_accepted','',x[3]]);
+ const overlap=[...direct].filter(([m])=>older.has(m));
+ let merge=overlap.length>=6&&overlap.every(([m,x])=>Math.abs(older.get(m)[1]/x[1]-1)<=.001),all=new Map(direct);
+ if(merge&&direct.size){const min=[...direct.keys()].sort()[0];for(let [m,x] of older)if(m<min)all.set(m,x);}
+ const monthly=[...all.values()].sort((a,b)=>a[0].localeCompare(b[0]));
+ return {id:'snapshot-'+u.ticker+'-'+new Date().toISOString(),source,retrievedAt:new Date().toISOString(),identity,requestedFrom:from,requestedTo:to,daily,monthly,method:merge?'Older month closes overlap checked against new price vintage':'Fresh provider snapshot only; older vintage kept separately',overlapMonths:overlap.length};
+}
+return {VERSION,CHART_PERIODS,priceHistory,closingRange52w,activeFundamental,makeFundamentalUpdate,positive,mean,validDate,days,today,prevMonths,monthEnd,validateSettings,reviewPrice,netGain,fundamental,chooseSnapshot,evaluate,panel,identityMatch,normalizeBars,makeSnapshot};
+});
+</script><script>/* IndexedDB durable local cache; backup JSON is portable across devices. */
+(function(root,factory){const v=factory(typeof module==='object'&&module.exports?require('./model.js'):root.ETFModel);if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFStorage=v;})(globalThis,function(M){
+'use strict';
+const DB='etf-valuation-local-v1',KEY='private-state';
+const clone=x=>JSON.parse(JSON.stringify(x));
+function restoreBackup(input,seed,current){
+ if(!input||input.schema!==1||input.dataVersion!==seed.dataVersion||!input.snapshots||!input.settings||!input.basis)throw Error('Not a compatible ETF Valuation backup');
+ let data=clone(seed);data.settings=M.validateSettings(input.settings);
+ const by=new Map(data.registry.map(u=>[u.ticker,u]));
+ for(const [t,list] of Object.entries(input.snapshots)){
+  const u=by.get(t);if(!u||!Array.isArray(list))throw Error('Unknown fund or invalid snapshot list');
+  if(list.length>2000)throw Error('Too many snapshots in backup');
+  let fresh=list.filter(s=>s.id!=='research16-'+t).sort((a,b)=>String(a.retrievedAt).localeCompare(String(b.retrievedAt)));
+  for(const s of fresh){
+   if(!s||!Array.isArray(s.daily)||!M.validDate(s.requestedFrom)||!M.validDate(s.requestedTo)||s.requestedTo>M.today()||!M.identityMatch(s.identity||{},u)||!Number.isFinite(Date.parse(s.retrievedAt)))throw Error('Invalid imported snapshot');
+   const bars=s.daily.map(x=>({date:x[0],close:x[1],adjusted_close:x[2]}));
+   let rebuilt=M.makeSnapshot(data,u,bars,s.requestedFrom,s.requestedTo,s.identity,['EODHD','Manual CSV import'].includes(s.source)?s.source:'Imported verified-price snapshot');
+   rebuilt.id=String(s.id).slice(0,100);rebuilt.retrievedAt=s.retrievedAt;data.snapshots[t].push(rebuilt);
+  }
+ }
+ for(const [t,b] of Object.entries(input.basis)){if(!by.has(t)||!b||!M.positive(b.price)||typeof b.allIn!=='boolean')throw Error('Invalid saved purchase price');data.basis[t]={price:b.price,allIn:b.allIn};}
+ for(const src of [input.attempts,current?.attempts])for(const [d,n] of Object.entries(src||{}))if(M.validDate(d)&&Number.isInteger(n)&&n>=0&&n<=1000)data.attempts[d]=Math.max(data.attempts[d]||0,n);
+ // Restore only manually updated pilot ratio anchors; preserve original assumption templates.
+ data.fundamentalUpdates={};
+ for(const [t,list] of Object.entries(input.fundamentalUpdates||{})){
+  const base=data.fundamentals[t];if(!base||!Array.isArray(list)||list.length>2000)throw Error('Invalid valuation update');
+  data.fundamentalUpdates[t]=list.map(x=>{
+   const snap=data.snapshots[t].find(s=>s.id===x.anchorSnapshotId),anchor=snap?.daily.find(b=>b[0]===x.anchor_date);
+   const p=+x.pe_trailing,source=String(x.ratio_source||'').trim();
+   if(!anchor||!M.validDate(x.anchor_date)||!M.validDate(x.ratio_date)||x.anchor_date>snap.daily.at(-1)[0]||x.ratio_date>snap.daily.at(-1)[0]||x.ratio_date<base.ratio_date||Math.abs(M.days(x.anchor_date,x.ratio_date))>3||!M.positive(p)||p>1000||!source||source.length>600||!Number.isFinite(Date.parse(x.recordedAt)))throw Error('Invalid valuation anchor in backup');
+   return {...base,anchor_date:x.anchor_date,ratio_date:x.ratio_date,anchor_eur:String(anchor[1]),pe_trailing:String(p),ratio_source:source,notes:base.notes+'; user-entered matched trailing ratio, original scenario assumptions retained',anchorSnapshotId:snap.id,recordedAt:x.recordedAt};
+  });
+ }
+ // Do not import credentials, URL endpoints, arbitrary registry, base fundamentals, or directory cache.
+ data.savedAt=new Date().toISOString();return data;
+}
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onerror=()=>rej(r.error);r.onsuccess=()=>res(r.result);r.onblocked=()=>rej(Error('Local database is blocked'));});}
+async function dbGet(db){return new Promise((res,rej)=>{let r=db.transaction('state','readonly').objectStore('state').get(KEY);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function dbPut(db,data){return new Promise((res,rej)=>{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(data,KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('Local database write aborted'));});}
+async function open(seed){
+ let db=null,mode='IndexedDB',data,warning='';
+ try{db=await openDB();const raw=await dbGet(db);data=raw?restoreBackup(raw,seed):clone(seed);if(raw&&raw.directory&&raw.directory.day===new Date().toISOString().slice(0,10))data.directory=raw.directory;await dbPut(db,data);}
+ catch(e){warning='IndexedDB unavailable or local backup could not be restored. Check storage status before editing.';if(db)db.close();db=null;try{const raw=localStorage.getItem(DB);data=raw?restoreBackup(JSON.parse(raw),seed):clone(seed);localStorage.setItem(DB,JSON.stringify(data));mode='Local storage';}catch{data=clone(seed);mode='Memory only';}}
+ return {mode,data,warning,async save(next){
+  next.savedAt=new Date().toISOString();
+  if(db){await dbPut(db,next);return;}
+  if(mode==='Local storage'){localStorage.setItem(DB,JSON.stringify(next));return;}
+  throw Error('Local storage unavailable; export a backup before closing');
+ },restore:(input,current)=>restoreBackup(input,seed,current)};
+}
+return {clone,restoreBackup,open};
+});
+</script><script>/* On-demand EODHD refresh. No key persistence. Exact listing check before prices. */
+(function(root,factory){const v=factory(typeof module==='object'&&module.exports?require('./model.js'):root.ETFModel);if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFRefresh=v;})(globalThis,function(M){
+'use strict';
+const CAP=18;
+const todayUTC=()=>new Date().toISOString().slice(0,10);
+function dateWindow(to=M.today()){const [y,m,d]=to.split('-').map(Number),last=new Date(Date.UTC(y-1,m,0)).getUTCDate(),x=new Date(Date.UTC(y-1,m-1,Math.min(d,last)));return {from:x.toISOString().slice(0,10),to};}
+function endpoint(path,params,key){
+ if(!(/^(?:exchange-symbol-list\/XETRA|eod\/[A-Z0-9]{2,8}\.XETRA)$/.test(path)))throw Error('Unsupported data endpoint');
+ const q=new URLSearchParams({api_token:key,fmt:'json',...params});
+ return 'https://eodhd.com/api/'+path+'?'+q;
+}
+async function get(path,params,key){
+ if(typeof window!=='undefined'&&window.etfNative?.request){
+  const res=await window.etfNative.request({path,params,key});if(!res.ok)throw Error('Provider request failed'+(res.status?' (HTTP '+res.status+')':''));return res.data;
+ }
+ try{
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),30000);let r;
+  try{r=await fetch(endpoint(path,params,key),{signal:c.signal,cache:'no-store',redirect:'error'});}finally{clearTimeout(timer);}
+  if(!r.ok)throw Error('Provider request failed (HTTP '+r.status+')');
+  return await r.json();
+ }catch(e){if(String(e.message).startsWith('Provider request failed'))throw e;throw Error('Provider request unavailable (network, CORS or invalid response). Use manual CSV import.');}
+}
+async function refresh(data,tickers,key,save,progress=()=>{},transport=get,now=M.today()){
+ if(!/^[A-Za-z0-9._-]{8,128}$/.test(key.trim()))throw Error('Enter a valid EODHD API key');
+ const day=todayUTC(),selected=[...new Set(tickers)],reg=new Map(data.registry.map(u=>[u.ticker,u]));
+ if(!selected.length||selected.some(t=>!reg.has(t)))throw Error('Choose at least one ETF');
+ let spent=data.attempts[day]||0,needDirectory=data.directory?.day!==day;
+ if(spent+selected.length+(needDirectory?1:0)>CAP)throw Error('Local daily request limit would be exceeded. Select fewer funds.');
+ const req=async(path,params)=>{data.attempts[day]=(data.attempts[day]||0)+1;await save(data);return transport(path,params,key.trim());};
+ if(needDirectory){
+  progress('Checking Xetra listing identities…');
+  const ls=await req('exchange-symbol-list/XETRA',{});
+  if(!Array.isArray(ls))throw Error('Invalid provider directory response');
+  const identities={};
+  for(const u of data.registry){const matches=ls.filter(r=>M.identityMatch(r,u));if(matches.length===1){const r=matches[0];identities[u.ticker]={Code:r.Code,Exchange:r.Exchange,Currency:r.Currency,ISIN:r.ISIN||r.Isin,Type:r.Type,Name:r.Name};}}
+  data.directory={day,identities};await save(data);
+ }
+ const lastComplete=new Date(Date.parse(now)-86400000).toISOString().slice(0,10),{from,to}=dateWindow(lastComplete);let results=[];
+ for(const t of selected){
+  const u=reg.get(t),id=data.directory.identities[t];
+  if(!id||!M.identityMatch(id,u)){results.push({ticker:t,ok:false,message:'Exact listing not verified; skipped'});continue;}
+  try{progress('Refreshing '+t+'…');let bars=await req('eod/'+t+'.XETRA',{from,to,period:'d',order:'a'});
+   const s=M.makeSnapshot(data,u,bars,from,to,id);data.snapshots[t].push(s);data.settings.snapshotMode='latest';
+   try{await save(data);}catch(e){data.snapshots[t].pop();throw Error('Shared database write failed; previous data retained');}
+   results.push({ticker:t,ok:true,message:s.daily.length+' daily closes stored'});
+  }catch(e){let message=String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]');results.push({ticker:t,ok:false,message});
+   if(/HTTP (?:401|402|403|429)|network|database/i.test(message))break;
+  }
+ }
+ return results;
+}
+function parseCSV(text){
+ let rows=text.trim().split(/\r?\n/);if(rows.length<3||rows.length>4001)throw Error('CSV needs a header and at least two daily observations');
+ const head=rows.shift().replace(/^\uFEFF/,'').split(',').map(x=>x.trim().toLowerCase().replace(/^"|"$/g,''));
+ const ix=['date','close','adjusted_close'].map(k=>head.indexOf(k));if(ix.some(i=>i<0))throw Error('Required columns: date,close,adjusted_close');
+ return rows.filter(x=>x.trim()).map(row=>{let v=row.split(',').map(s=>s.trim().replace(/^"|"$/g,''));return {date:v[ix[0]],close:v[ix[1]],adjusted_close:v[ix[2]]};});
+}
+return {CAP,todayUTC,dateWindow,endpoint,refresh,parseCSV};
+});
+</script><script>/* Private single-owner Supabase REST adapter. No external dependencies.
+ * Only the public project URL/publishable key are bundled. */
+(function(root,factory){const v=factory();if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFCloudClient=v;})(globalThis,function(){
+'use strict';
+const URL_BASE='https://qtvtnrxbunejasosjcpe.supabase.co';
+const KEY='sb_publishable_wUGZdLzzEbwHuxhJoFTDpQ_ndEIp6cD';
+const TABLE='/rest/v1/etf_private_state';
+function client(fetcher=globalThis.fetch,clock=()=>Date.now()){
+ let session=null,refreshing=null,revision=null,locked=false,writing=false;
+ const request=async(path,{method='GET',body,token,prefer}={})=>{
+  const headers={apikey:KEY,Accept:'application/json'};
+  if(token)headers.Authorization='Bearer '+token;
+  if(body!==undefined)headers['Content-Type']='application/json';
+  if(prefer)headers.Prefer=prefer;
+  let r;
+  try{r=await fetcher(URL_BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error'});}catch{throw Error('Shared database is unreachable. Check your internet connection.');}
+  if(!r.ok){const e=Error('Shared service rejected the request (HTTP '+r.status+').');e.status=r.status;throw e;}
+  if(r.status===204)return null;
+  try{return await r.json();}catch{throw Error('Invalid shared database response');}
+ };
+ const accept=(s,previousId)=>{
+  const id=s?.user?.id||previousId;
+  if(typeof s?.access_token!=='string'||typeof s?.refresh_token!=='string'||!id||!Number.isFinite(s.expires_in)||s.expires_in<=0||previousId&&id!==previousId)throw Error('Invalid sign-in response');
+  session={token:s.access_token,refresh:s.refresh_token,id,expires:clock()+s.expires_in*1000};
+ };
+ async function signIn(email,password){const r=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});accept(r);revision=null;locked=false;return session.id;}
+ async function token(force=false){
+  if(!session)throw Error('Sign in first.');
+  if(!force&&clock()<session.expires-60000)return session.token;
+  if(!refreshing)refreshing=(async()=>{try{let id=session.id;accept(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh}}),id);}catch{session=null;throw Error('Session expired. Reload the page and sign in again.');}finally{refreshing=null;}})();
+  await refreshing;return session.token;
+ }
+ async function db(path,opts={}){
+  const t=await token();
+  try{return await request(path,{...opts,token:t});}
+  catch(e){if(e.status!==401)throw e;return request(path,{...opts,token:await token(true)});}
+ }
+ function filter(){if(!session)throw Error('Sign in first.');return '?owner_id=eq.'+encodeURIComponent(session.id);}
+ function checked(rows){if(!Array.isArray(rows)||rows.length>1)throw Error('Unexpected shared database response');return rows[0]||null;}
+ async function load(){
+  if(writing)throw Error('A save is in progress.');
+  const row=checked(await db(TABLE+filter()+'&select=seed,state,revision'));
+  if(row&&(!Number.isSafeInteger(row.revision)||row.revision<1))throw Error('Invalid database revision');
+  revision=row?.revision??null;locked=false;return row;
+ }
+ async function initialize(seed){
+  if(!session||revision!==null||writing)throw Error('Database already initialized or busy.');
+  writing=true;
+  try{const row=checked(await db(TABLE+'?select=revision',{method:'POST',body:{owner_id:session.id,seed,state:seed,revision:1},prefer:'return=representation'}));
+   if(!row||row.revision!==1)throw Error('Initialization failed. Reload to check the database.');revision=1;return revision;
+  }finally{writing=false;}
+ }
+ async function save(next){
+  if(locked)throw Error('Shared save paused. Reload shared data before editing again.');
+  if(writing||revision===null)throw Error('Shared database is busy or uninitialized.');
+  writing=true;
+  try{const target=revision+1,row=checked(await db(TABLE+filter()+'&revision=eq.'+revision+'&select=revision',{method:'PATCH',body:{state:next,revision:target},prefer:'return=representation'}));
+   if(!row||row.revision!==target)throw Error('Shared database changed on another device. Reload before editing again.');
+   revision=target;return revision;
+  }catch(e){locked=true;throw e;}finally{writing=false;}
+ }
+ async function signOut(){const t=session?.token;session=null;revision=null;locked=false;if(t)try{await request('/auth/v1/logout?scope=local',{method:'POST',token:t});}catch{}}
+ return {signIn,load,initialize,save,signOut};
+}
+return {client,URL_BASE,KEY};
+});
+</script><script>/* Hosted edition: authenticate and load private baseline + state before app starts. */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id);
+function validateSeed(s){
+ if(!s||s.schema!==1||s.dataVersion!=='research-16'||!Array.isArray(s.registry)||s.registry.length!==39||!s.snapshots||!s.fundamentals||!s.references||!s.ratioContext||!s.relative||!s.settings||!s.basis||!s.attempts)throw Error('Choose the original private ETF seed JSON provided with the setup.');
+ const M=root.ETFModel;
+ M.validateSettings(s.settings);
+ const seen=new Set();
+ for(const u of s.registry){
+  if(!u||!u.ticker||seen.has(u.ticker)||u.venue!=='XETRA'||u.currency!=='EUR'||!Array.isArray(s.snapshots[u.ticker]))throw Error('Invalid fund registry');
+  seen.add(u.ticker);
+  for(const x of s.snapshots[u.ticker]){
+   if(x.id!=='research16-'+u.ticker||!Array.isArray(x.daily)||!x.daily.length||!Array.isArray(x.monthly)||!M.identityMatch(x.identity,u))throw Error('Invalid research snapshot');
+   for(const d of x.daily)if(!M.validDate(d[0])||!M.positive(d[1])||!M.positive(d[2]))throw Error('Invalid closing price');
+  }
+ }
+ if(Object.keys(s.basis).length||Object.keys(s.fundamentalUpdates||{}).length)throw Error('Initialize with the pristine research seed, not a backup. Import that after login.');
+ // Force basic model evaluation before publishing any record.
+ M.panel(s);
+ return s;
+}
+async function open(){
+ const c=root.ETFCloudClient.client(),S=root.ETFStorage;
+ const msg=(t)=>{$('cloudMessage').textContent=t;};
+ let seed=null,row=null;
+ const reloadState=r=>{
+   seed=validateSeed(r.seed);
+   const d=S.restoreBackup(r.state,seed);
+   if(r.state.directory?.day===new Date().toISOString().slice(0,10))d.directory=r.state.directory;
+   return d;
+ };
+ const signedIn=await new Promise(resolve=>{
+  $('cloudLogin').onsubmit=async e=>{
+   e.preventDefault();$('cloudLoginButton').disabled=true;msg('Signing in…');
+   let password=$('cloudPassword').value;$('cloudPassword').value='';
+   try{
+    await c.signIn($('cloudEmail').value.trim(),password);
+    row=await c.load();
+    $('cloudLogin').hidden=true;
+    if(row){const data=reloadState(row);msg('');resolve(data);}
+    else{$('cloudInit').hidden=false;msg('Signed in. Upload the private seed once to initialize your shared database.');}
+   }catch(x){msg(x.status===400?'Sign-in failed. Check your email, password and confirmation status.':x.message);$('cloudLogin').hidden=false;}
+   finally{password='';$('cloudLoginButton').disabled=false;}
+  };
+  $('cloudInit').onsubmit=async e=>{
+   e.preventDefault();$('cloudInitButton').disabled=true;
+   try{
+    const f=$('cloudSeed').files[0];if(!f||f.size>5000000)throw Error('Choose the supplied private seed JSON.');
+    const data=validateSeed(JSON.parse(await f.text()));
+    await c.initialize(data);row=await c.load();const state=reloadState(row);msg('');resolve(state);
+   }catch(x){msg(x.message+' If initialization may have succeeded, reload and sign in.');}
+   finally{$('cloudInitButton').disabled=false;}
+  };
+ });
+ $('cloudGate').hidden=true;$('appShell').hidden=false;
+ const status=(s)=>{$('cloudSync').textContent=s;};
+ status('Shared data loaded');
+ return {
+  seed,data:signedIn,mode:'Shared database',warning:'',
+  async save(next){
+   next.savedAt=new Date().toISOString();
+   try{status('Saving…');await c.save(next);status('Shared data saved');}
+   catch(e){status('Not saved · reload shared data');throw e;}
+  },
+  restore:(input,current)=>S.restoreBackup(input,seed,current),
+  async reload(){try{const r=await c.load();if(!r)throw Error('Shared database is empty.');const d=reloadState(r);status('Shared data loaded');return d;}catch(e){status('Reload failed');throw e;}},
+  async logout(){await c.signOut();location.reload();}
+ };
+}
+root.ETFCloud={open,validateSeed};
+})(globalThis);
+</script><script>/* Offline dashboard. No remote dependencies. */
+(async function(){
+'use strict';
+const M=ETFModel,S=ETFStorage,R=ETFRefresh,$=id=>document.getElementById(id);
+let database=await ETFCloud.open(),seed=database.seed,data=database.data,mode='tactical',current=null,detailTicker=null,busy=false,detailPeriod='1y';
+const euro=v=>v==null?'—':new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:3}).format(v);
+const pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%';
+const fmtDate=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const txt=(id,v)=>$(id).textContent=v;
+const labels={candidate:'Entry candidate',above:'Above range',recovery:'Recovery watch',unavailable:'Awaiting data',stale:'Stale close',insufficient:'Limited history',infeasible:'No feasible range',support:'Entry support',neutral:'Neutral',review:'Sale review'};
+function toast(v){txt('toast',v);$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
+function message(id,v,error=false){txt(id,v);$(id).classList.toggle('err',error);}
+function openDialog(id){if(!$(id).open)$(id).showModal();}
+function close(id){if($(id).open)$(id).close();}
+async function persist(){try{await database.save(data);return true;}catch(e){toast(e.message);return false;}}
+function badge(state){return '<span class="status '+esc(state)+'">'+esc(labels[state]||state)+'</span>';}
+function displayState(r){return mode==='tactical'?r.state:r.fundamental?.status||(r.state==='stale'?'stale':'unavailable');}
+function displayBand(r){return mode==='tactical'?[r.lower,r.upper]:[r.fundamental?.buy??null,r.fundamental?.sell??null];}
+function distance(r){return mode==='tactical'?r.distance:r.fundamental?r.close/r.fundamental.buy-1:null;}
+function bar(p,lo,hi,long=false){
+ if(lo==null||hi==null||p==null)return '<span class="range-unavailable">Not available</span>';
+ let low=Math.min(lo,p)*.96,high=Math.max(hi,p)*1.04;if(high<=low)high=low*1.1;
+ let pos=x=>Math.max(0,Math.min(100,(x-low)/(high-low)*100)),l=pos(lo),u=pos(hi),v=pos(p);
+ // Separate label lanes prevent overlaps when two thresholds are very close.
+ // The guide and segment boundary always share the very same x coordinate.
+ const boundary=(name,x,price,side)=>{
+  const alignment=x<30?'align-left':x>70?'align-right':'align-center';
+  return '<div class="boundary-lane '+side+'" style="--at:'+x+'%"><span class="boundary-label '+alignment+'" title="'+esc(name+': '+euro(price))+'">'+esc(euro(price))+'</span><i class="boundary-guide" aria-hidden="true"></i></div>';
+ };
+ return '<div class="valuation-scale" role="img" aria-label="'+esc('Actual '+euro(p)+', '+(long?'entry support':'lower entry boundary')+' '+euro(lo)+', '+(long?'sale review':'upper entry boundary')+' '+euro(hi))+'">'+
+ boundary(long?'Entry support':'Lower entry boundary',l,lo,'lower')+
+ '<div class="track '+(long?'long':'')+'" aria-hidden="true"><i class="seg left" style="left:0;width:'+l+'%"></i><i class="seg center" style="left:'+l+'%;width:'+(u-l)+'%"></i><i class="seg right" style="left:'+u+'%;width:'+(100-u)+'%"></i><i class="marker" title="'+esc('Last close '+euro(p))+'" style="left:'+v+'%"></i></div>'+
+ boundary(long?'Sale review':'Upper entry boundary',u,hi,'upper')+'</div>';
+}
+function legend(){
+ const items=mode==='tactical'?[
+  ['candidate','Green · Entry candidate','Price is within the model’s preferred entry range; consider buying.'],
+  ['recovery','Brown · Recovery watch','Price is below its recent trend; it may rebound or continue falling.'],
+  ['','Grey · Above range','Price is above the suggested entry range; less attractive for a new purchase.']
+ ]:[
+  ['candidate','Green · Entry support','Price meets the model’s conditional long-term return target.'],
+  ['','Grey · Neutral','Price lies between the modeled entry and sale-review thresholds.'],
+  ['review','Red · Sale review','Modeled long-term return is below or at the review target; reconsider holding.']
+ ];
+ items.push(['current','Dark marker · Last close','Position of the latest recorded closing price.']);
+ $('legend').innerHTML=items.map(([c,title,desc])=>'<div class="legend-item"><i class="dot '+c+'" aria-hidden="true"></i><div><strong>'+esc(title)+'</strong><span>'+esc(desc)+'</span></div></div>').join('');
+}
+function order(rows){let sort=$('sort').value;const rank=r=>mode==='tactical'?(r.rank??(r.state==='candidate'?50:r.state==='above'?100:r.state==='recovery'?200:300)):(r.fundamental?(r.fundamental.status==='support'?0:r.fundamental.status==='neutral'?100:200):300);
+ return rows.slice().sort((a,b)=>{if(sort==='ticker')return a.ticker.localeCompare(b.ticker);if(sort==='distance')return (distance(a)??Infinity)-(distance(b)??Infinity)||a.ticker.localeCompare(b.ticker);return rank(a)-rank(b)||((a.state==='recovery'&&mode==='tactical'?a.lower/a.close-1:distance(a))??Infinity)-((b.state==='recovery'&&mode==='tactical'?b.lower/b.close-1:distance(b))??Infinity)||a.ticker.localeCompare(b.ticker);});
+}
+function render(){
+ current=M.panel(data);const rows=current.rows;
+ const available=rows.filter(r=>displayBand(r)[0]!=null),count=state=>rows.filter(r=>displayState(r)===state).length;
+ txt('storageStatus',database.mode==='Memory only'?'Memory only · export backup':'Private shared database'); if(database.mode==='Memory only')$('storageStatus').classList.add('memory-warning');
+ txt('asofLabel',(data.settings.snapshotMode==='research'?'RESEARCH SNAPSHOT · ':'LATEST-DATE VIEW · ')+fmtDate(current.asOf).toUpperCase());
+ $('snapshotBanner').innerHTML=data.settings.snapshotMode==='research'?'<div><strong>Research snapshot</strong><span> Archived quotes from '+esc(fmtDate(data.researchAsOf))+'. This is a historical evaluation, not a live rank.</span></div><button id="snapshotToggle" class="text-btn">Use latest data</button>':'<div><strong>Latest-date view</strong><span> Only cached closes within 7 calendar days qualify. Refresh manually for newer data.</span></div><button id="snapshotToggle" class="text-btn">Research snapshot</button>';
+ $('snapshotToggle').onclick=async()=>{data.settings.snapshotMode=data.settings.snapshotMode==='research'?'latest':'research';await persist();render();};
+ txt('subtitle',mode==='tactical'?'Price-based ranges for 3–6 month decisions.':'Conditional ten-year economic scenarios, independent of price timing.');
+ txt('coveredCount',available.length+' / '+rows.length);txt('candidateCount',count(mode==='tactical'?'candidate':'support'));txt('watchCount',count(mode==='tactical'?'recovery':'review'));txt('pendingCount',rows.length-available.length);
+ txt('candidateLabel',mode==='tactical'?'Entry candidates':'Entry support');txt('candidateCaption',mode==='tactical'?'Within research range':'Conditional scenario');txt('watchLabel',mode==='tactical'?'Recovery watch':'Sale review');txt('watchCaption',mode==='tactical'?'Below recent trend':'Below modeled review return');
+ txt('coveredCaption',mode==='tactical'?'Price ranges available':'Matched fundamental inputs');
+ txt('rangeHeading',mode==='tactical'?'Provisional entry range':'Support / review thresholds');txt('distanceHeading',mode==='tactical'?'vs upper':'vs support');
+ $('sort').options[2].textContent=mode==='tactical'?'Distance to ceiling':'Distance to support';
+ legend();renderRows();updateImportIdentity();
+}
+function renderRows(){
+ let q=$('search').value.toLowerCase().trim(),value=$('filter').value;
+ let rows=current.rows.filter(r=>{let [lo]=displayBand(r),st=displayState(r),text=[r.ticker,r.isin,r.exposure,r.group,r.providerIdentity?.Name,r.ticker==='FLXC'?'FRCH':''].join(' ').toLowerCase();
+  if(q&&!text.includes(q))return false;
+  if(value==='all')return true;if(value==='covered')return lo!=null;if(value==='unavailable')return lo==null;if(value==='candidate')return st===(mode==='tactical'?'candidate':'support');if(value==='recovery')return st===(mode==='tactical'?'recovery':'review');if(value==='above')return st===(mode==='tactical'?'above':'neutral');return true;});
+ rows=order(rows);txt('visibleCount',rows.length+' of '+current.rows.length);txt('footerCount',rows.length+' ETFs shown');
+ $('rows').innerHTML=rows.length?rows.map(r=>{let st=displayState(r),[lo,hi]=displayBand(r),dist=distance(r),rank=mode==='tactical'?r.rank:null;
+ let note=st==='candidate'&&r.monthlyCount<12?'Limited warmup':mode==='long'&&!r.fundamental?'No matched scenario':r.state==='stale'?'Refresh required':r.profitReview?'5% review due':'';
+ return '<tr data-ticker="'+esc(r.ticker)+'" tabindex="0" aria-label="View '+esc(r.ticker)+' details"><td class="namecell"><span class="ticker">'+esc(r.ticker)+(rank?'<b>#'+rank+'</b>':'')+'</span><span class="exposure">'+esc(r.exposure)+(r.ticker==='FLXC'?' · FRCH share class':'')+'</span></td><td class="num pricecell"><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></td><td class="history-cell">'+historyCell(r)+'</td><td class="range-cell">'+bar(r.close,lo,hi,mode==='long')+'</td><td data-label="'+(mode==='long'?'vs support ':'vs ceiling ')+'" class="num distancecell '+(dist==null?'nodistance':'')+'"><span class="percent '+(st==='candidate'||st==='support'?'good':st==='recovery'?'warn':'')+'">'+pct(dist)+'</span></td><td class="statuscell">'+badge(st)+(note?'<div class="status-note">'+esc(note)+'</div>':'')+'</td><td class="arrowcell"><button class="detail-trigger" aria-label="Details for '+esc(r.ticker)+'">›</button></td></tr>';}).join(''):'<tr><td class="empty" colspan="7">No funds match these filters.</td></tr>';
+ drawMiniCharts();
+}
+function drawMiniCharts(){for(const c of document.querySelectorAll('canvas[data-history]')){const r=current.rows.find(x=>x.ticker===c.dataset.history);if(r)paintHistory(c,M.priceHistory(r,listPeriod()),true);}}
+function detailGrid(entries){return '<div class="detail-grid">'+entries.map(([a,b])=>'<div><span>'+esc(a)+'</span><strong>'+esc(b)+'</strong></div>').join('')+'</div>';}
+function listPeriod(){return M.CHART_PERIODS[$('historyPeriod').value]?$('historyPeriod').value:'1y';}
+function periodOptions(selected){return Object.entries({'1m':'1M','6m':'6M','1y':'1Y','2y':'2Y','5y':'5Y'}).map(([v,label])=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+label+'</option>').join('');}
+function historyCell(r){
+ const a=M.closingRange52w(r),h=M.priceHistory(r,listPeriod());
+ if(!a)return '<span class="range-unavailable">History unavailable</span>';
+ const coverage=(h.partial?'Partial · ':'')+(h.monthly?'Monthly + daily':'Daily');
+ const label='52-week adjusted closing range'+(a.partial?' (partial)':'')+': '+euro(a.low)+' to '+euro(a.high);
+ return '<div class="history-mini"><canvas data-history="'+esc(r.ticker)+'" aria-label="'+esc('Price history '+h.start+' to '+h.end+', '+coverage)+'"></canvas><div class="history-values" title="'+esc(label)+'"><span><small>52w low'+(a.partial?'*':'')+'</small><b>'+euro(a.low)+'</b></span><span><small>52w high'+(a.partial?'*':'')+'</small><b>'+euro(a.high)+'</b></span></div><div class="history-quality">'+esc(coverage)+(a.partial?' · *partial 52w':'')+'</div></div>';
+}
+function paintHistory(cv,h,mini=false){
+ if(!cv||!h.points.length)return;
+ const width=cv.clientWidth||(mini?180:600),height=cv.clientHeight||(mini?92:240),ratio=window.devicePixelRatio||1;
+ cv.width=width*ratio;cv.height=height*ratio;let c=cv.getContext('2d');if(!c)return;c.scale(ratio,ratio);
+ const p=h.points,prices=p.map(x=>x[1]),min=Math.min(...prices),max=Math.max(...prices),span=max-min;
+ // Zoom to the observed closing-price range (not zero). Show 3 evenly spaced
+ // labels in the mini chart, 5 in detail; a constant series gets one real tick.
+ const intervals=mini?2:4,ticks=span===0?[min]:Array.from({length:intervals+1},(_,i)=>i===0?max:i===intervals?min:max-span*i/intervals);
+ const digits=span===0?2:Math.min(8,Math.max(2,Math.ceil(-Math.log10(span/intervals))+1));
+ const format=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const labels=ticks.map(v=>format.format(v)),font=mini?11:12;
+ c.font=font+'px system-ui, sans-serif';c.textAlign='right';c.textBaseline='middle';
+ const labelWidth=Math.max(...labels.map(x=>c.measureText(x).width)),left=Math.min(width-12,Math.ceil(labelWidth)+11),right=Math.max(left+1,width-5),top=10,bottom=Math.max(top+1,height-10);
+ const date0=Date.parse(p[0][0]),date1=Date.parse(p.at(-1)[0]),X=a=>p.length===1?(left+right)/2:left+(right-left)*(Date.parse(a[0])-date0)/Math.max(1,date1-date0);
+ const y=value=>span===0?(top+bottom)/2:top+(bottom-top)*(max-value)/span;
+ // Horizontal grid and readable euro labels at actual extrema.
+ c.lineWidth=1;c.strokeStyle='#dfe7ed';c.fillStyle='#526b7a';
+ ticks.forEach((v,i)=>{const yy=y(v);c.beginPath();c.moveTo(left-4,yy);c.lineTo(right,yy);c.stroke();c.fillText(labels[i],left-7,yy);});
+ c.beginPath();c.moveTo(left,top);c.lineTo(left,bottom);c.strokeStyle='#b8c6cf';c.stroke();
+ // Draw real-time spacing; gaps are not interpolated. Older monthly portion is muted.
+ for(let i=1;i<p.length;i++){
+  const a=p[i-1],b=p[i],coarse=a[2]==='monthly'||b[2]==='monthly';
+  if(M.days(b[0],a[0])>(coarse?40:10))continue;
+  c.beginPath();c.moveTo(X(a),y(a[1]));c.lineTo(X(b),y(b[1]));c.strokeStyle=coarse?'#8297a4':'#18866e';c.lineWidth=mini?1.7:2;c.stroke();
+ }
+ if(p.length===1){const a=p[0];c.beginPath();c.moveTo(X(a)-2,y(a[1]));c.lineTo(X(a)+2,y(a[1]));c.strokeStyle='#18866e';c.lineWidth=3;c.stroke();}
+}
+function chart(r){
+ const cv=$('priceChart');if(!cv||!r.history?.length)return;
+ const h=M.priceHistory(r,detailPeriod);paintHistory(cv,h);
+ txt('chartFrom',fmtDate(h.start));txt('chartTo',fmtDate(h.end));
+ txt('chartCoverage',(h.partial?'Partial period · ':'')+(h.monthly?'Older monthly closes (gray), daily closes (green)':'Daily closing prices')+' · Adjusted to latest quote · Y-axis scaled to selected period');
+}
+function showDetail(t){
+ detailTicker=t;let r=current.rows.find(x=>x.ticker===t);if(!r)return;
+ txt('detailIsin',r.isin+' · '+r.venue+' · '+r.currency);txt('detailTitle',r.ticker);txt('detailExposure',r.exposure+(t==='FLXC'?' · Same share class as FRCH (London GBP/GBX)':''));
+ let f=r.fundamental,ratio=r.ratio,inputs=M.activeFundamental(data,t,data.settings.snapshotMode),b=r.basis;
+ let html='<div class="quote-detail"><div><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></div>'+badge(r.state)+'</div>';
+ const annual=M.closingRange52w(r);
+ if(annual)html+='<div class="history-detail">'+detailGrid([['52w low'+(annual.partial?' (partial)':''),euro(annual.low)],['52w high'+(annual.partial?' (partial)':''),euro(annual.high)],['Below 52w high',pct(r.close/annual.high-1)]])+'<p class="data-note">Adjusted daily closing range · '+fmtDate(annual.start)+' – '+fmtDate(annual.end)+' · '+annual.observations+' closes'+(annual.partial?' · Partial coverage':'')+'</p><div class="chart-toolbar"><strong>Price history</strong><select id="detailPeriod" aria-label="ETF price chart period">'+periodOptions(detailPeriod)+'</select></div><div class="chart-wrap"><canvas id="priceChart" aria-label="Adjusted EUR price chart for '+esc(t)+'"></canvas><div class="chart-caption"><span id="chartFrom"></span><span id="chartTo"></span></div><p class="data-note" id="chartCoverage"></p></div></div>';
+ else html+='<p class="data-note">Price history and 52-week range unavailable.</p>';
+ html+='<div class="detail-section"><h3>Tactical entry range</h3><div class="range-detail">'+bar(r.close,r.lower,r.upper)+'</div>'+detailGrid([['Lower / recovery',euro(r.lower)],['Upper / entry ceiling',euro(r.upper)],['Distance to ceiling',pct(r.distance)]])+'<p class="detail-note">'+esc(r.reason)+'. '+(r.bandBasis?esc(r.bandBasis)+'.':'')+'</p><p class="data-note">'+r.dailyCount+' daily closes · '+r.monthlyCount+' of 12 prior month closes · '+esc(r.source||'Pending data')+'</p></div>';
+ html+='<div class="detail-section"><h3>Fundamental context</h3>';
+ if(f){html+=detailGrid([['6m flat-multiple reference',euro(f.ref)],['Scenario gain at quote',pct(f.flatGain)],['Gain at tactical upper',pct(f.gainAtUpper)]])+'<p class="detail-note">'+esc(f.bandContext)+'. Conditional, not a forecast.</p>'+detailGrid([['10y entry support',euro(f.buy)],['10y sale review',euro(f.sell)],['Base modeled CAGR',pct(f.base)],['Bear CAGR',pct(f.bear)],['Bull CAGR',pct(f.bull)],['Illustrative +5% price',euro(f.plus5)]])+'<p class="detail-note">Entry/review policy '+(data.settings.support*100).toFixed(1)+'% / '+(data.settings.review*100).toFixed(1)+'% modeled CAGR; does not determine the tactical range.</p>';
+ if(inputs)html+='<p class="data-note">Assumptions: trailing P/E '+f.pe.toFixed(2)+', base annual earnings growth '+pct(+inputs.growth_base)+', yield '+pct(+inputs.dividend_yield)+', drag '+pct(+inputs.drag)+', FX depreciation '+pct(+inputs.fx_base)+', terminal multiple '+esc(inputs.multiple_base)+'. Anchor '+euro(f.anchor)+' on '+fmtDate(f.anchorDate)+'.</p>';
+ }else html+='<p class="detail-note">'+esc(r.fundamentalStatus)+'. No modeled price threshold is fabricated.</p>';
+ if(ratio)html+='<p class="data-note">Trailing P/E '+esc(ratio.pe??'unavailable')+' · '+esc(ratio.scope)+' · '+fmtDate(ratio.date)+(ratio.fresh?'':' · Stale/future snapshot')+'<br>'+esc(ratio.notes||'')+'<br>'+esc(ratio.source||'')+'</p>';
+ if(data.fundamentals[t]&&r.snapshot){
+  html+='<details class="fund-update"><summary>Update trailing P/E snapshot</summary><p class="detail-note">Use a verified matching fund or benchmark trailing P/E. Original growth, income, drag and FX assumptions remain unchanged. The new input applies to latest-date mode only.</p><form id="fundForm"><div class="grid2"><label class="field">Price anchor date<input id="fundAnchor" type="date" value="'+esc(r.quoteDate)+'" required></label><label class="field">Ratio observation date<input id="fundDate" type="date" value="'+esc(r.quoteDate)+'" required></label></div><label class="field">Trailing P/E<input id="fundPE" type="number" step="any" min="0.01" max="1000" required placeholder="Matched trailing ratio"></label><label class="field">Source URL or reference<input id="fundSource" type="text" maxlength="600" required placeholder="Issuer / exact benchmark source"></label><label class="check"><input id="fundConfirm" type="checkbox" required> I verified the same listing or benchmark and trailing ratio definition.</label><button class="btn primary" type="submit">Save latest scenario input</button><div class="form-msg" id="fundMsg" role="status"></div></form></details>';
+ }
+ html+='</div><div class="detail-section"><h3>Optional profit review</h3><p class="detail-note">Set your purchase price to calculate the +5% net gain review level. No automatic sale.</p><form id="basisForm"><div class="grid2"><label class="field">Purchase price per unit (€)<input id="basisInput" min="0.0001" step="any" type="number" placeholder="Optional" value="'+esc(b?.price||'')+'"></label><label class="check"><input type="checkbox" id="basisAllIn" '+(b?.allIn?'checked':'')+'> Includes entry fee</label></div><div class="btn-row"><button type="submit" class="btn primary">Save review basis</button><button type="button" class="btn outline" id="clearBasis">Clear</button></div></form>';
+ if(r.reviewPrice!=null)html+=detailGrid([['Review price',euro(r.reviewPrice)],['Net gain at quote',pct(r.netGain)],['Review status',r.profitReview?'Review due':'Not reached']])+'<p class="detail-note">'+(r.weakness?'Price below preceding 21-session mean.':'No 21-session weakness flag at this close.')+'</p>';
+ html+='</div><div class="detail-section"><h3>Data record</h3><p class="data-note">'+esc(r.snapshot?.method||'No accepted daily snapshot')+'<br>'+esc(r.snapshot?.id||'Pending')+'<br>Verified listing: '+esc(r.providerIdentity?.Name||r.ticker)+'<br>'+esc(r.source_url||'')+'</p><button class="btn outline" id="refreshThis">Refresh '+esc(t)+'</button></div>';
+ $('detailBody').innerHTML=html;openDialog('detailDialog');requestAnimationFrame(()=>chart(r));
+ if(annual)$('detailPeriod').onchange=()=>{detailPeriod=$('detailPeriod').value;chart(r);};
+ $('basisForm').onsubmit=async e=>{e.preventDefault();let v=Number($('basisInput').value);if(!M.positive(v)){toast('Enter a positive purchase price');return;}data.basis[t]={price:v,allIn:$('basisAllIn').checked};const ok=await persist();render();showDetail(t);toast(ok?'Review basis saved':'Review basis set in memory only; export backup');};
+ $('clearBasis').onclick=async()=>{delete data.basis[t];const ok=await persist();render();showDetail(t);toast(ok?'Review basis cleared':'Cleared in memory only; export backup');};
+ if(data.fundamentals[t]&&r.snapshot)$('fundForm').onsubmit=async e=>{e.preventDefault();try{
+  if(!$('fundConfirm').checked)throw Error('Confirm the ratio definition and matched listing/benchmark');
+  const update=M.makeFundamentalUpdate(data,t,{anchorDate:$('fundAnchor').value,ratioDate:$('fundDate').value,pe:$('fundPE').value,source:$('fundSource').value});
+  data.fundamentalUpdates??={};(data.fundamentalUpdates[t]??=[]).push(update);data.settings.snapshotMode='latest';
+  let ok=await persist();render();showDetail(t);toast(ok?'Latest scenario input saved':'Scenario updated in memory only');
+ }catch(x){message('fundMsg',x.message,true);}};
+ $('refreshThis').onclick=()=>{close('detailDialog');showRefresh([t]);};
+}
+async function download(name,text,type='text/plain'){
+ try{
+  if(window.etfNative?.saveFile){let r=await window.etfNative.saveFile({name,text});if(r.ok)toast(r.message||'File saved');else if(!r.cancelled)toast('Export failed');return;}
+  if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Filesystem&&window.Capacitor.Plugins?.Share){
+   let fs=window.Capacitor.Plugins.Filesystem,sh=window.Capacitor.Plugins.Share,b64=btoa(unescape(encodeURIComponent(text)));
+   let result=await fs.writeFile({path:name,data:b64,directory:'CACHE'});await sh.share({title:name,files:[result.uri]});return;
+  }
+  let url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(e){toast('Export failed. Try another location.');}
+}
+function exportPanel(){
+ const cols=['ticker','isin','exposure','quote_date','close_eur','tactical_lower','tactical_upper','tactical_state','rank','long_buy_support','long_sell_review','long_state','as_of'];
+ const rows=current.rows.map(r=>[r.ticker,r.isin,r.exposure,r.quoteDate,r.close,r.lower,r.upper,r.state,r.rank,r.fundamental?.buy,r.fundamental?.sell,r.fundamental?.status,current.asOf]);
+ const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';download('ETF-Valuation-'+current.asOf+'.csv',[cols,...rows].map(a=>a.map(cell).join(',')).join('\r\n'),'text/csv');
+}
+function updateImportIdentity(){let u=data.registry.find(x=>x.ticker===$('importTicker').value);txt('importIdentity',u?u.isin+' · '+u.venue+' · '+u.currency:'');}
+function settings(){
+ $('feeInput').value=(data.settings.fee*100).toFixed(2);$('supportInput').value=(data.settings.support*100).toFixed(1);$('reviewInput').value=(data.settings.review*100).toFixed(1);message('settingsMsg','');openDialog('settingsDialog');
+}
+let selected=new Set();
+function remaining(){let day=R.todayUTC(),n=data.attempts[day]||0,dir=data.directory?.day===day?0:1;return Math.max(0,R.CAP-n-dir);}
+function refreshList(){
+ const n=data.attempts[R.todayUTC()]||0;txt('quotaText',n+' / '+R.CAP+' shared app attempts today');txt('selectCount',selected.size+' selected · '+remaining()+' price requests available');
+ $('runRefresh').disabled=busy||!selected.size||selected.size>remaining();$('refreshClose').disabled=busy;
+ $('refreshList').innerHTML=data.registry.map(u=>'<label><input type="checkbox" data-refresh="'+esc(u.ticker)+'" '+(selected.has(u.ticker)?'checked':'')+(busy?' disabled':'')+'><strong>'+esc(u.ticker)+'</strong> '+esc(u.exposure)+'<span class="spacer">'+(data.snapshots[u.ticker]?.length?'Cached':'Pending')+'</span></label>').join('');
+}
+function showRefresh(items=[]){selected=new Set(items);$('apiKey').value='';message('refreshMsg','');$('refreshResults').innerHTML='';refreshList();openDialog('refreshDialog');}
+function chooseBulk(pending){selected=new Set(data.registry.filter(u=>pending?!data.snapshots[u.ticker]?.length:data.snapshots[u.ticker]?.length).slice(0,remaining()).map(u=>u.ticker));refreshList();}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;for(const x of document.querySelectorAll('[data-mode]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');}for(const [i,t] of (mode==='tactical'?[[2,'Entry candidates'],[3,'Recovery watch'],[4,'Above range']]:[[2,'Entry support'],[3,'Sale review'],[4,'Neutral']]))$('filter').options[i].textContent=t;$('filter').value='all';render();};
+$('search').oninput=renderRows;$('filter').onchange=renderRows;$('sort').onchange=renderRows;$('historyPeriod').onchange=renderRows;
+$('rows').onclick=e=>{let r=e.target.closest('tr[data-ticker]');if(r){detailPeriod=listPeriod();showDetail(r.dataset.ticker);}};
+$('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-ticker]')){e.preventDefault();detailPeriod=listPeriod();showDetail(e.target.dataset.ticker);}};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>close(b.dataset.close);
+$('settingsOpen').onclick=settings;$('refreshOpen').onclick=()=>showRefresh();$('methodOpen').onclick=()=>openDialog('methodDialog');$('exportPanel').onclick=exportPanel;
+$('settingsForm').onsubmit=async e=>{e.preventDefault();try{data.settings=M.validateSettings({...data.settings,fee:+$('feeInput').value/100,support:+$('supportInput').value/100,review:+$('reviewInput').value/100});const ok=await persist();render();message('settingsMsg',ok?'Settings saved to shared database.':'Settings changed in memory only; export backup.',!ok);}catch(x){message('settingsMsg',x.message,true);}};
+$('backupExport').onclick=()=>download('ETF-Valuation-private-backup.json',JSON.stringify(data),'application/json');
+$('backupImport').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{if(file.size>50000000)throw Error('Backup too large');let next=database.restore(JSON.parse(await file.text()),data);if(!confirm('Replace the shared database with this validated backup? Export the existing database first if needed.'))return;await database.save(next);data=next;render();message('backupMsg','Backup restored.');}catch(x){message('backupMsg',x.message,true);}finally{e.target.value='';}};
+$('importTicker').innerHTML=data.registry.map(u=>'<option>'+esc(u.ticker)+'</option>').join('');$('importTicker').onchange=()=>{$('importConfirm').checked=false;updateImportIdentity();};
+$('priceImport').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{
+ if(!$('importConfirm').checked)throw Error('Confirm the exact listing before importing');if(file.size>3000000)throw Error('CSV too large');
+ let u=data.registry.find(x=>x.ticker===$('importTicker').value),bars=R.parseCSV(await file.text()),ds=bars.map(x=>x.date).sort(),from=ds[0],to=ds.at(-1);if(to>M.today())throw Error('Future date in file');
+ let s=M.makeSnapshot(data,u,bars,from,to,u.providerIdentity,'Manual CSV import');
+ data.snapshots[u.ticker].push(s);data.settings.snapshotMode='latest';try{await database.save(data);}catch(x){data.snapshots[u.ticker].pop();throw x;}render();message('importMsg',s.daily.length+' closes imported. '+s.method);
+ }catch(x){message('importMsg',x.message,true);}finally{e.target.value='';$('importConfirm').checked=false;}};
+$('selectPending').onclick=()=>chooseBulk(true);$('selectCovered').onclick=()=>chooseBulk(false);$('selectNone').onclick=()=>{selected.clear();refreshList();};
+$('refreshList').onchange=e=>{let t=e.target.dataset.refresh;if(!t)return;e.target.checked?selected.add(t):selected.delete(t);refreshList();};
+$('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('refreshDialog').addEventListener('close',()=>{$('apiKey').value='';});
+$('runRefresh').onclick=async()=>{
+ if(busy)return;if(database.mode==='Memory only'){message('refreshMsg','Persistent storage is unavailable. Use the native app or another browser profile.',true);return;}let key=$('apiKey').value;busy=true;refreshList();message('refreshMsg','Preparing refresh…');$('refreshResults').innerHTML='';
+ try{let results=await R.refresh(data,[...selected],key,async d=>database.save(d),v=>message('refreshMsg',v));
+ $('refreshResults').innerHTML=results.map(r=>'<li>'+esc(r.ticker)+' · '+esc(r.message)+'</li>').join('');
+ message('refreshMsg',results.filter(x=>x.ok).length+' histories saved. No automatic retry.');render();
+ }catch(e){message('refreshMsg',String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]'),true);}
+ finally{key='';$('apiKey').value='';busy=false;selected.clear();refreshList();}
+};
+$('cloudReload').onclick=async()=>{if(busy)return toast('Wait until data refresh finishes.');if(!confirm('Reload the latest shared data? Unsaved edits in this tab will be discarded.'))return;try{data=await database.reload();render();toast('Latest shared data loaded');}catch(e){toast(e.message);}};
+$('cloudLogout').onclick=async()=>{if(busy)return toast('Wait until data refresh finishes.');await database.logout();};
+render();if(database.warning)toast(database.warning);window.addEventListener('resize',()=>{drawMiniCharts();if($('detailDialog').open&&detailTicker){let r=current.rows.find(x=>x.ticker===detailTicker);if(r)chart(r);}});
+})();
+</script>
+</body></html>
