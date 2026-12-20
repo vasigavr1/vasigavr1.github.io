@@ -126,7 +126,25 @@
 @media(max-width:650px){.select-actions{flex-wrap:wrap}.select-list label{min-height:44px}.select-list input{width:18px;height:18px;flex-shrink:0}}
 .coverage-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
 
-[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}</style></head>
+[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}</style><script>/* Hosted entry only: ensure a cached HTML page requests a fresh navigation.
+ * The one-use query parameter is internal; the visible URL stays canonical.
+ * No storage, credentials, or shared database access. */
+(function freshHostedPage(){
+ 'use strict';
+ if(!/^https?:$/.test(location.protocol))return;
+ const url=new URL(location.href),key='__etf_fresh';
+ const now=Date.now(),token=url.searchParams.get(key),stamp=token&&/^\d{13}-[a-z0-9]+$/.test(token)?Number(token.split('-')[0]):NaN;
+ if(Number.isFinite(stamp)&&Math.abs(now-stamp)<300000){
+  url.searchParams.delete(key);
+  // Remove the old manual version suffix too, if present.
+  url.searchParams.delete('v');
+  try{history.replaceState(history.state,'',url.href);}catch{/* Fresh content is already loaded. */}
+  return;
+ }
+ url.searchParams.set(key,now+'-'+Math.random().toString(36).slice(2));
+ location.replace(url.href);
+})();
+</script></head>
 <body><section class="cloud-gate" id="cloudGate">
 <div class="cloud-card"><div class="eyebrow">PRIVATE RESEARCH</div><h1>ETF Valuation</h1>
 <p>Sign in to your shared ETF database.</p>
@@ -152,7 +170,7 @@
 </section>
 <p class="disclaimer">Research estimates only. Entry ranges had mixed historical results; they are not forecasts or instructions to trade. No automatic orders.</p>
 </main>
-<footer class="footer"><span>ETF Valuation · v0.10 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
+<footer class="footer"><span>ETF Valuation · v0.11 shared</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
 <dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
 <dialog id="settingsDialog" class="dialog"><div class="dialog-header"><div><h2>Settings</h2><p>Shared preferences and data backup</p></div><button class="icon-btn" data-close="settingsDialog" aria-label="Close settings">×</button></div><div class="dialog-body">
 <form id="settingsForm"><label class="field">Transaction fee per side (%)<input type="number" id="feeInput" min="0" max="9.99" step="0.05" required></label><div class="grid2"><label class="field">Long-term entry CAGR (%)<input type="number" id="supportInput" min="-99" max="99" step="0.1" required></label><label class="field">Long-term review CAGR (%)<input type="number" id="reviewInput" min="-99" max="99" step="0.1" required></label></div><p class="small">Long-term policy values are illustrative and do not constrain tactical entries.</p><button class="btn primary" type="submit">Save settings</button><div class="form-msg" id="settingsMsg" role="status"></div></form>
