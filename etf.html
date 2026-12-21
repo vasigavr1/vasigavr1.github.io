@@ -126,7 +126,7 @@
 @media(max-width:650px){.select-actions{flex-wrap:wrap}.select-list label{min-height:44px}.select-list input{width:18px;height:18px;flex-shrink:0}}
 .coverage-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
 
-[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}</style><script>/* Hosted entry only: ensure a cached HTML page requests a fresh navigation.
+[hidden]{display:none!important}.cloud-gate{min-height:100vh;display:grid;place-items:center;padding:24px}.cloud-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow)}.cloud-card h1{font-size:25px;margin-bottom:8px}.cloud-card p{color:var(--muted);font-size:13px;margin:10px 0;line-height:1.5}.cloud-card form{margin-top:20px}.cloud-card input[type=email]{border:1px solid #cedbe4;border-radius:7px;padding:10px;min-width:0}.cloud-card .btn{width:100%;margin-top:12px}.cloud-sync{margin-bottom:10px;font-size:12px;color:#396555}.top-actions{flex-wrap:wrap;justify-content:flex-end}.research-dialog{width:min(1120px,96vw)}.research-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.research-controls .field{flex:1;min-width:170px;margin:0}.research-scroll{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:8px}.research-scroll table{min-width:680px;width:max-content;max-width:none}.research-scroll th,.research-scroll td{padding:9px 12px;white-space:normal;vertical-align:top;text-align:left;max-width:340px;overflow-wrap:anywhere}.research-scroll th{position:sticky;top:0;background:#f4f7f9;z-index:1}.research-scroll details pre{white-space:pre-wrap;max-height:220px;overflow:auto;font-size:11px}.research-scroll tbody tr,.research-scroll thead tr{display:table-row!important;padding:0!important}.research-scroll tbody td,.research-scroll th{display:table-cell!important;border-bottom:1px solid var(--line)}.research-scroll thead{display:table-header-group!important}.research-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.research-pager span{flex:1;min-width:140px;font-size:12px;color:var(--muted)}</style><script>/* Hosted entry only: ensure a cached HTML page requests a fresh navigation.
  * The one-use query parameter is internal; the visible URL stays canonical.
  * No storage, credentials, or shared database access. */
 (function freshHostedPage(){
@@ -155,7 +155,7 @@
 <button class="btn primary" id="cloudInitButton" type="submit">Initialize private database</button></form>
 <p id="cloudMessage" role="status" aria-live="polite"></p>
 </div></section><div id="appShell" hidden>
-<header class="topbar"><div class="top-inner"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>ETF Valuation</h1><p>Personal research</p></div></div><div class="top-actions"><span class="local-status" id="storageStatus">Opening shared database…</span><button class="btn secondary" id="cloudReload">Reload data</button><button class="btn secondary" id="cloudLogout">Sign out</button><button class="btn secondary" id="settingsOpen">Settings</button><button class="btn primary" id="refreshOpen"><span aria-hidden="true">↻</span> Refresh data</button></div></div></header>
+<header class="topbar"><div class="top-inner"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>ETF Valuation</h1><p>Personal research</p></div></div><div class="top-actions"><span class="local-status" id="storageStatus">Opening shared database…</span><button class="btn secondary" id="cloudReload">Reload data</button><button class="btn secondary" id="cloudLogout">Sign out</button><button class="btn secondary" id="researchOpen">Research data</button><button class="btn secondary" id="settingsOpen">Settings</button><button class="btn primary" id="refreshOpen"><span aria-hidden="true">↻</span> Refresh data</button></div></div></header>
 <main class="shell"><div class="cloud-sync" id="cloudSync" role="status" aria-live="polite"></div>
 <section class="intro"><div><div class="eyebrow" id="asofLabel">RESEARCH SNAPSHOT</div><h2>Explore entry opportunities</h2><p id="subtitle">Price-based ranges for 3–6 month decisions.</p></div><div class="mode-switch" role="group" aria-label="Valuation mode"><button class="active" data-mode="tactical" aria-pressed="true">Tactical <span>3–6m</span></button><button data-mode="long" aria-pressed="false">Long-term <span>10y</span></button></div></section>
 <div id="snapshotBanner" class="notice"><div><strong>Research snapshot</strong><span> Archived prices are dated 18 Dec 2026. Switch to latest mode for live-date freshness checks.</span></div><button id="snapshotToggle" class="text-btn">Use latest data</button></div>
@@ -183,6 +183,16 @@
 <div class="btn-row select-actions"><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
 <div class="coverage-actions"><p id="refreshCoverage" class="small"></p><button class="btn outline small-btn" id="coverageExport">Export coverage CSV</button></div><form id="refreshSearchForm" role="search" autocomplete="off"><label class="field">Find ETFs<input id="refreshSearch" name="etf_refresh_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ticker or exposure"></label></form><div class="select-list" id="refreshList"></div>
 <div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Website refresh uses the private Supabase relay. If it is unavailable, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
+</div></dialog>
+<dialog id="researchDialog" class="dialog research-dialog"><div class="dialog-header"><div><h2>Research data</h2><p>Private historical datasets · read-only</p></div><button class="icon-btn" data-close="researchDialog" aria-label="Close research data">×</button></div><div class="dialog-body">
+<p id="researchSummary" class="small" role="status">Loading dataset catalog…</p>
+<p class="small">Original data and source types are preserved. These records are not automatically used in the existing valuation ranges or adjusted-close chart.</p>
+<div class="research-controls"><label class="field">Dataset<select id="researchDataset"></select></label></div>
+<p class="small" id="researchDatasetNote"></p>
+<form id="researchFilterForm" class="research-controls" autocomplete="off"><label class="field">Filter column<select id="researchColumn"></select></label><label class="field">Exact value<input id="researchValue" type="search" placeholder="e.g. VWCE or 2024-01"></label><button class="btn secondary" type="submit">Apply filter</button><button class="btn outline" id="researchClear" type="button">Clear</button></form>
+<p id="researchMsg" class="form-msg" role="status" aria-live="polite"></p>
+<div class="research-scroll" tabindex="0" aria-label="Historical research records"><table aria-label="Dataset records"><thead id="researchHead"></thead><tbody id="researchBody"></tbody></table></div>
+<div class="research-pager"><button class="btn outline" id="researchPrev" disabled>Previous</button><button class="btn outline" id="researchNext" disabled>Next</button><span id="researchPage"></span><button class="btn outline" id="researchExport" disabled>Export displayed rows (JSON)</button></div>
 </div></dialog>
 <dialog id="methodDialog" class="dialog"><div class="dialog-header"><div><h2>Methodology</h2><p>Frozen research checkpoint 16</p></div><button class="icon-btn" data-close="methodDialog" aria-label="Close methodology">×</button></div><div class="dialog-body prose">
 <h3>Tactical range</h3><p>Lower = average of the preceding six completed monthly closes. Upper = 103% of the preceding three-month average. Both are converted to current quote units. Below the lower boundary is recovery watch; inside is a candidate; above is neutral. Only funds with 12 accepted preceding months are ranked. The 3% factor is a fixed exploratory assumption.</p>
@@ -614,8 +624,15 @@ function client(fetcher=globalThis.fetch,clock=()=>Date.now()){
   if(r?.ok===false&&Number.isInteger(r.providerStatus)&&r.providerStatus>=400&&r.providerStatus<=599)throw Error('Provider request failed (HTTP '+r.providerStatus+')');
   throw Error('Provider network or invalid response through refresh relay.');
  }
+ async function researchCatalog(){return db("/rest/v1/etf_research_catalog?select=checkpoint,dataset,columns_json,expected_rows,imported_rows&order=dataset.asc&limit=200");}
+ async function researchRecords(dataset,offset,limit,index=null,value=""){
+  if(!/^[a-z0-9_]+$/.test(dataset)||!Number.isSafeInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>51)throw Error("Invalid research request");
+  const q=new URLSearchParams({select:"row_no,values_json",checkpoint:"eq.74",dataset:"eq."+dataset,order:"row_no.asc",offset:String(offset),limit:String(limit)});
+  if(index!==null&&value!==""){if(!Number.isInteger(index)||index<0||index>100||value.length>512)throw Error("Invalid research filter");q.set("values_json->>"+index,"eq."+value);}
+  return db("/rest/v1/etf_research_records?"+q.toString());
+ }
  async function signOut(){const t=session?.token;session=null;revision=null;locked=false;if(t)try{await request('/auth/v1/logout?scope=local',{method:'POST',token:t});}catch{}}
- return {signIn,load,initialize,save,signOut,provider};
+ return {signIn,load,initialize,save,signOut,provider,researchCatalog,researchRecords};
 }
 return {client,URL_BASE,KEY};
 });
@@ -686,6 +703,7 @@ async function open(){
   },
   restore:(input,current)=>S.restoreBackup(input,seed,current),
   provider:(path,params,key)=>c.provider(path,params,key),
+  researchCatalog:()=>c.researchCatalog(),researchRecords:(...args)=>c.researchRecords(...args),
   async reload(){try{const r=await c.load();if(!r)throw Error('Shared database is empty.');const d=reloadState(r);status('Shared data loaded');return d;}catch(e){status('Reload failed');throw e;}},
   async logout(){await c.signOut();location.reload();}
  };
@@ -896,6 +914,59 @@ $('search').oninput=renderRows;$('filter').onchange=renderRows;$('sort').onchang
 $('rows').onclick=e=>{let r=e.target.closest('tr[data-ticker]');if(r){detailPeriod=listPeriod();showDetail(r.dataset.ticker);}};
 $('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-ticker]')){e.preventDefault();detailPeriod=listPeriod();showDetail(e.target.dataset.ticker);}};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy)close(b.dataset.close);};
+const researchNames={cp41_nav:'Original issuer NAV histories',cp45_issuer_nav:'Expanded issuer NAV histories',cp53_issuer_nav:'Additional issuer NAV histories',cp56_ssga_nav:'State Street NAV histories',cp57_exchange_closes:'Exchange closes',cp58_exchange_closes:'Expanded exchange closes',cp61_vaneck_nav:'VanEck NAV histories',cp62_vaneck_nav:'VanEck defence NAV histories',cp64_investing_history:'Imported exchange price histories',cp43_annual_ratios:'Historical annual valuation ratios',cp43_shiller_sp500:'Shiller valuation references',cp66_downstox_india:'India benchmark fundamentals',cp67_set_monthly:'Thailand monthly fundamentals',cp68_jpx_longrange:'Japan long-range market fundamentals',cp74_jpx_monthly_rows:'Japan monthly sector fundamentals',cp74_shiller_monthly:'Shiller monthly source data',cp74_workbook_manifest:'Source workbook manifest',cp74_workbook_sheet:'Complete source workbook sheets',observation:'Original exchange price observations',snapshot:'Original price snapshot metadata'};
+let researchCatalog=[],researchOffset=0,researchFilter=null,researchPageRows=[],researchMore=false,researchGeneration=0;
+const researchSelected=()=>researchCatalog.find(x=>x.dataset===$('researchDataset').value);
+function researchOptions(){
+ const m=researchSelected(),fields=m?.columns_json||[];
+ $('researchColumn').replaceChildren(...fields.map((name,i)=>new Option(String(name),String(i))));
+ const ticker=fields.indexOf('ticker');if(ticker>=0)$('researchColumn').value=String(ticker);
+ $('researchValue').value='';researchFilter=null;researchOffset=0;
+ txt('researchDatasetNote',m?Number(m.imported_rows).toLocaleString()+' records · '+m.dataset+' · checkpoint '+m.checkpoint:'');
+}
+function researchCell(tr,v){
+ const td=document.createElement('td');let t=v==null?'—':typeof v==='object'?JSON.stringify(v):String(v);
+ if(t.length>200){const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=t.slice(0,100)+'…';pre.textContent=t;d.append(summary,pre);td.append(d);}else td.textContent=t;
+ tr.append(td);
+}
+async function loadResearchPage(){
+ const m=researchSelected();if(!m)return;
+ const g=++researchGeneration,size=m.dataset==='cp74_workbook_sheet'?1:25;
+ $('researchPrev').disabled=$('researchNext').disabled=$('researchExport').disabled=true;
+ $('researchHead').replaceChildren();$('researchBody').replaceChildren();researchPageRows=[];
+ txt('researchPage','');message('researchMsg','Loading records…');
+ try{
+  const rows=await database.researchRecords(m.dataset,researchOffset,size+1,researchFilter?.index??null,researchFilter?.value??'');
+  if(g!==researchGeneration)return;
+  if(!Array.isArray(rows)||rows.some(r=>!Array.isArray(r.values_json)||!Number.isInteger(r.row_no)))throw Error('Invalid research response');
+  researchMore=rows.length>size;researchPageRows=rows.slice(0,size);
+  const header=document.createElement('tr');for(const name of ['Row',...m.columns_json]){const th=document.createElement('th');th.textContent=String(name);header.append(th);}$('researchHead').append(header);
+  for(const r of researchPageRows){const tr=document.createElement('tr');for(const v of [r.row_no,...r.values_json])researchCell(tr,v);$('researchBody').append(tr);}
+  txt('researchPage',researchPageRows.length?'Showing '+(researchOffset+1).toLocaleString()+'–'+(researchOffset+researchPageRows.length).toLocaleString()+(researchFilter?' matching rows':' of '+Number(m.imported_rows).toLocaleString()):'No matching rows');
+  message('researchMsg',researchPageRows.length?'':'No records match this filter.');
+  $('researchPrev').disabled=researchOffset===0;$('researchNext').disabled=!researchMore;$('researchExport').disabled=!researchPageRows.length;
+ }catch(e){if(g===researchGeneration){message('researchMsg',e.message,true);$('researchPrev').disabled=researchOffset===0;}}
+}
+$('researchOpen').onclick=async()=>{
+ openDialog('researchDialog');researchCatalog=[];researchPageRows=[];$('researchDataset').replaceChildren();$('researchColumn').replaceChildren();$('researchValue').value='';const g=++researchGeneration;txt('researchSummary','Loading dataset catalog…');message('researchMsg','');$('researchDataset').disabled=true;$('researchHead').replaceChildren();$('researchBody').replaceChildren();$('researchPrev').disabled=$('researchNext').disabled=$('researchExport').disabled=true;
+ try{
+  const catalog=await database.researchCatalog();if(g!==researchGeneration)return;
+  if(!Array.isArray(catalog)||catalog.some(x=>typeof x.dataset!=='string'||!Array.isArray(x.columns_json)||!Number.isInteger(x.imported_rows)))throw Error('Invalid research catalog');
+  researchCatalog=catalog;const total=catalog.reduce((s,x)=>s+x.imported_rows,0);
+  txt('researchSummary',catalog.length+' datasets · '+total.toLocaleString()+' imported records');
+  $('researchDataset').replaceChildren(...catalog.map(x=>new Option((researchNames[x.dataset]||x.dataset)+' · '+Number(x.imported_rows).toLocaleString(),x.dataset)));
+  if(!catalog.length){message('researchMsg','No research datasets are accessible to this account.');return;}
+  if(catalog.some(x=>x.dataset==='cp41_nav'))$('researchDataset').value='cp41_nav';
+  researchOptions();await loadResearchPage();
+ }catch(e){if(g===researchGeneration)message('researchMsg',e.message,true);}finally{$('researchDataset').disabled=false;}
+};
+$('researchDialog').addEventListener('close',()=>{researchGeneration++;researchPageRows=[];$('researchHead').replaceChildren();$('researchBody').replaceChildren();});
+$('researchDataset').onchange=()=>{researchOptions();loadResearchPage();};
+$('researchFilterForm').onsubmit=e=>{e.preventDefault();const value=$('researchValue').value.trim();researchFilter=value?{index:Number($('researchColumn').value),value}:null;researchOffset=0;loadResearchPage();};
+$('researchClear').onclick=()=>{$('researchValue').value='';researchFilter=null;researchOffset=0;loadResearchPage();};
+$('researchPrev').onclick=()=>{researchOffset=Math.max(0,researchOffset-(researchSelected()?.dataset==='cp74_workbook_sheet'?1:25));loadResearchPage();};
+$('researchNext').onclick=()=>{if(researchMore){researchOffset+=researchSelected()?.dataset==='cp74_workbook_sheet'?1:25;loadResearchPage();}};
+$('researchExport').onclick=()=>{const m=researchSelected();if(m&&researchPageRows.length)download(m.dataset+'-rows.json',JSON.stringify({checkpoint:m.checkpoint,dataset:m.dataset,columns:m.columns_json,rows:researchPageRows},null,2),'application/json');};
 $('settingsOpen').onclick=settings;$('refreshOpen').onclick=()=>showRefresh();$('methodOpen').onclick=()=>openDialog('methodDialog');$('exportPanel').onclick=exportPanel;
 $('settingsForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{data.settings=M.validateSettings({...data.settings,fee:+$('feeInput').value/100,support:+$('supportInput').value/100,review:+$('reviewInput').value/100});const ok=await persist();render();message('settingsMsg',ok?'Settings saved to shared database.':'Settings changed in memory only; export backup.',!ok);}catch(x){message('settingsMsg',x.message,true);}finally{busy=false;}};
 $('backupExport').onclick=()=>download('ETF-Valuation-private-backup.json',JSON.stringify(data),'application/json');
