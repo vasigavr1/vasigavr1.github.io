@@ -135,6 +135,8 @@
 .status.below{background:#e2f5ee;color:#107d61}.status.above{background:#fff2d6;color:#80550c}.status.within,.status.missing,.status.ratio{background:#e8edf2;color:#435567}
 
 .track.fundamental.cp145 .seg.good{background:#46ac80}.track.fundamental.cp145 .seg.neutral{background:#b4bdc8}.track.fundamental.cp145 .seg.bad{background:#d97571}.status.above{background:#fce5e3;color:#99403d}.cp145-key{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none;margin-top:3px}.cp145-key.good{background:#46ac80}.cp145-key.neutral{background:#b4bdc8}.cp145-key.bad{background:#d97571}
+
+.price-bar-summary{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.price-bar-summary strong{color:var(--ink)}
 </style><script>/* Hosted entry only: ensure a cached HTML page requests a fresh navigation.
  * The one-use query parameter is internal; the visible URL stays canonical.
  * No storage, credentials, or shared database access. */
@@ -167,18 +169,18 @@
 <header class="topbar"><div class="top-inner"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>ETF Valuation</h1><p>Personal research</p></div></div><div class="top-actions"><span class="local-status" id="storageStatus">Opening shared database…</span><button class="btn secondary" id="cloudReload">Reload data</button><button class="btn secondary" id="cloudLogout">Sign out</button><button class="btn secondary" id="researchOpen">Research data</button><button class="btn secondary" id="settingsOpen">Settings</button><button class="btn primary" id="refreshOpen"><span aria-hidden="true">↻</span> Refresh data</button></div></div></header>
 <main class="shell"><div class="cloud-sync" id="cloudSync" role="status" aria-live="polite"></div>
 <section class="intro"><div><div class="eyebrow" id="asofLabel">RESEARCH SNAPSHOT</div><h2>Fundamental valuation</h2><p id="subtitle">Earnings, growth expectations and valuation uncertainty.</p></div></section>
-<div class="notice"><div><strong>Fundamentals snapshot · 23 Dec 2026</strong><span> Green = good value, grey = neutral, red = expensive under CP145 assumptions. Dark marker is the observed P/E. Estimates are provisional; ratios do not update with price quotes.</span></div></div>
+<div class="notice"><div><strong>Fundamentals snapshot · 23 Dec 2026</strong><span> Green = good value, grey = neutral, red = expensive. The bar shows estimated euro prices; dark marker is the last close. Estimates are anchored to a stored quote near the fundamental observation date.</span></div></div>
 <div id="snapshotBanner" class="notice"><div><strong>Research snapshot</strong><span> Archived price charts. Switch to latest mode for price freshness checks; fundamentals are a separate dated snapshot.</span></div><button id="snapshotToggle" class="text-btn">Use latest data</button></div>
-<section class="stats" aria-label="Coverage"><div class="stat"><div class="stat-label">P/E coverage</div><div class="stat-val" id="coveredCount">–</div><div id="coveredCaption" class="stat-caption">Reported fund / index ratios</div></div><div class="stat"><div class="stat-label" id="candidateLabel">Good value</div><div class="stat-val" id="candidateCount">–</div><div class="stat-caption" id="candidateCaption">Below lower value boundary</div></div><div class="stat"><div class="stat-label" id="watchLabel">Neutral</div><div class="stat-val" id="watchCount">–</div><div class="stat-caption" id="watchCaption">Near central estimate</div></div><div class="stat"><div class="stat-label">Expensive</div><div class="stat-val muted" id="pendingCount">–</div><div class="stat-caption" id="pendingCaption">Above upper value boundary</div></div></section>
+<section class="stats" aria-label="Coverage"><div class="stat"><div class="stat-label">Price ranges</div><div class="stat-val" id="coveredCount">–</div><div id="coveredCaption" class="stat-caption">ETFs with quote history</div></div><div class="stat"><div class="stat-label" id="candidateLabel">Good value</div><div class="stat-val" id="candidateCount">–</div><div class="stat-caption" id="candidateCaption">Below lower value boundary</div></div><div class="stat"><div class="stat-label" id="watchLabel">Neutral</div><div class="stat-val" id="watchCount">–</div><div class="stat-caption" id="watchCaption">Near central estimate</div></div><div class="stat"><div class="stat-label">Expensive</div><div class="stat-val muted" id="pendingCount">–</div><div class="stat-caption" id="pendingCaption">Above upper value boundary</div></div></section>
 <section class="panel">
 <div class="panel-header"><div><h3>ETF universe <span id="visibleCount"></span></h3></div><button id="exportPanel" class="btn outline">Export CSV</button></div>
 <div class="legend" id="legend" aria-label="Valuation color guide"></div>
-<div class="filters"><form class="search" id="etfSearchForm" role="search" autocomplete="off"><span aria-hidden="true">⌕</span><input id="search" name="etf_search_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search ticker, name or exposure" aria-label="Search ETFs"></form><label class="control"><span>Show</span><select id="filter"><option value="all">All ETFs</option><option value="covered">With valuation range</option><option value="below">Good value</option><option value="within">Neutral</option><option value="above">Expensive</option><option value="ratio">Ratio only</option><option value="missing">Missing P/E</option></select></label><label class="control"><span>Sort by</span><select id="sort"><option value="value" selected>Valuation priority</option><option value="ticker">Ticker A–Z</option><option value="category">Economic category</option></select></label><label class="control"><span>Chart</span><select id="historyPeriod" aria-label="Price chart period"><option value="1m">1 month</option><option value="6m">6 months</option><option value="1y" selected>1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select></label></div>
+<div class="filters"><form class="search" id="etfSearchForm" role="search" autocomplete="off"><span aria-hidden="true">⌕</span><input id="search" name="etf_search_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search ticker, name or exposure" aria-label="Search ETFs"></form><label class="control"><span>Show</span><select id="filter"><option value="all">All ETFs</option><option value="covered">With valuation range</option><option value="below">Good value</option><option value="within">Neutral</option><option value="above">Expensive</option><option value="missing">Price unavailable</option></select></label><label class="control"><span>Sort by</span><select id="sort"><option value="value" selected>Valuation priority</option><option value="ticker">Ticker A–Z</option><option value="category">Economic category</option></select></label><label class="control"><span>Chart</span><select id="historyPeriod" aria-label="Price chart period"><option value="1m">1 month</option><option value="6m">6 months</option><option value="1y" selected>1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select></label></div>
 <div id="priorityNote" class="history-note" aria-live="polite" hidden>Bars are illustrations, not recommendations.</div><div class="history-note">Charts zoom to each ETF’s selected-period low and high. 52w range uses daily adjusted closes; older charts may use month ends.</div>
-<div class="table-wrap"><table aria-label="ETF valuation table"><thead><tr><th>ETF / exposure</th><th class="num">Last close</th><th class="history-heading">Price history &amp; 52w range</th><th id="rangeHeading">Valuation range (P/E)</th><th class="num" id="distanceHeading">Model discount</th><th>Status</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Loading research data…</td></tr></tbody></table></div>
+<div class="table-wrap"><table aria-label="ETF valuation table"><thead><tr><th>ETF / exposure</th><th class="num">Last close</th><th class="history-heading">Price history &amp; 52w range</th><th id="rangeHeading">Estimated value (€)</th><th class="num" id="distanceHeading">Fair price (est.)</th><th>Status</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Loading research data…</td></tr></tbody></table></div>
 <div class="table-foot"><span id="footerCount"></span><span>All prices in EUR · Xetra</span></div>
 </section>
-<p class="disclaimer">CP145 research estimates, not trade signals. Model discount is conditional on assumptions; it is not guaranteed upside. No certified EUR fair value.</p>
+<p class="disclaimer">CP145 indicative euro valuation estimates, not trade signals. Model and quote dates may differ; corporate actions, currencies and underlying earnings are not fully reconciled.</p>
 </main>
 <footer class="footer"><span>ETF Valuation · CP145 estimate</span><button class="text-btn" id="methodOpen">Methodology & evidence</button></footer>
 <dialog id="detailDialog" class="dialog detail"><div class="dialog-header"><div><div class="eyebrow" id="detailIsin"></div><h2 id="detailTitle"></h2><p id="detailExposure"></p></div><button class="icon-btn" data-close="detailDialog" aria-label="Close details">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
@@ -206,8 +208,8 @@
 </div></dialog>
 <dialog id="methodDialog" class="dialog"><div class="dialog-header"><div><h2>Methodology</h2><p>Fundamental framework · CP145</p></div><button class="icon-btn" data-close="methodDialog" aria-label="Close methodology">×</button></div><div class="dialog-body prose">
 <h3>What drives value?</h3><p>CP145 uses a 10-year normalized earnings valuation. It discounts a hypothetical distributable share of earnings and the terminal value of mature cash flows. A forward P/E uses year-one earnings as one; a trailing P/E uses current earnings as one. Growth fades toward a category-specific mature rate. Published consensus estimates and industry accounting data influence assumptions where available; related-market proxies are deliberately shrunk toward category priors. Country and sector risk increase the discount rate. These are assumptions, not predictions.</p>
-<h3>How to read the bar</h3><p>Green is below 90% of estimated central fair P/E, grey is 90–110%, and red is above 110%. Dark marker is the recorded P/E; blue marker is central fair P/E. Model discount is 1 − observed P/E / fair P/E, not expected return. The separate stress span varies growth, payout and discount rates. It is not a probability or confidence interval.</p>
-<h3>Evidence and limitations</h3><p>Ratios are dated observations, not live valuation multiples. Forward estimates are separate from actual earnings. Several funds use category assumptions or proxy index/secondary ratios, especially USPY, XDEX and XXSC. Low-confidence results are included for ranking, not certified valuations. Reported P/E conventions, loss-making companies, accounting, currency and fund tracking remain imperfectly reconciled. No EUR fair-price conversion, trades or automated advice.</p>
+<h3>How to read the bar</h3><p>Green is below 90% of the central estimated price, grey is 90–110%, and red is above 110%. Dark marker shows the latest recorded close; blue marker shows the central estimate. A dated listing price nearest the frozen ratio observation scales the model multiples to euros. The price range stays fixed as new quotes arrive unless a closer anchor becomes available; corporate actions and fund earnings per unit have not been independently reconciled. Anchors more than seven days away are flagged approximate.</p>
+<h3>Evidence and limitations</h3><p>Ratios are dated observations, not live valuation multiples. Forward estimates are separate from actual earnings. Several funds use category assumptions or proxy index/secondary ratios, especially USPY, XDEX and XXSC. Low-confidence results are included for ranking, not certified valuations. Reported P/E conventions, loss-making companies, accounting, currency and fund tracking remain imperfectly reconciled. Estimated euro price levels are conditional quote-scaled scenarios, not independently certified fair values, and no trades or automated advice.</p>
 <h3>Purchase review</h3><p>The separate optional +5% net gain review uses your existing purchase basis and fee setting. It does not depend on the economic valuation and does not place orders.</p>
 <h3>Data and privacy</h3><p>19 overlap-checked histories at research freeze; additional ETFs may await data. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. No API credentials are stored in the shared database. Price data is for personal research. Current tax eligibility is not determined here.</p>
 </div></dialog>
@@ -317,6 +319,18 @@ function cp145Research(r){
  return {...x,central,lo,hi,stressLow:cp145PV(x,-1),stressHigh:cp145PV(x,1),mos,yield:1/x.pe,state:x.pe<lo?'below':x.pe>hi?'above':'within'};
 }
 
+function priceValuation(r){
+ const e=r.fundamentalResearch;
+ if(!e||!positive(e.pe)||!positive(e.central)||!positive(r.close)||r.currency!=='EUR'||!validDate(e.date))return null;
+ const h=(r.history||[]).filter(q=>validDate(q[0])&&positive(q[1]));
+ if(!h.length)return null;
+ // Fixed dated quote nearest the frozen fundamental observation, not the current price.
+ // Raw closing price avoids treating a dividend-adjusted total-return history as an actual traded quote.
+ const anchor=h.slice().sort((a,b)=>Math.abs(days(a[0],e.date))-Math.abs(days(b[0],e.date))||a[0].localeCompare(b[0]))[0];
+ const gap=Math.abs(days(anchor[0],e.date)),scale=anchor[1]/e.pe,central=e.central*scale,lo=e.lo*scale,hi=e.hi*scale,p=r.close;
+ if(![central,lo,hi,p].every(positive)||!(lo<central&&central<hi))return null;
+ return {central,lo,hi,stressLow:e.stressLow*scale,stressHigh:e.stressHigh*scale,anchorDate:anchor[0],anchorPrice:anchor[1],gap,approximate:gap>7,mos:1-p/central,state:p<lo?'below':p>hi?'above':'within'};
+}
 function evaluate(data,u,asof,settings){
  const r={...u,state:'unavailable',reason:'Price history pending',close:null,quoteDate:null,snapshot:null,ratio:null,basis:data.basis[u.ticker]||null};
  const s=chooseSnapshot(data,u.ticker,settings.snapshotMode),f=activeFundamental(data,u.ticker,settings.snapshotMode),ctx=data.ratioContext[u.ticker];
@@ -331,7 +345,7 @@ function evaluate(data,u,asof,settings){
    r.weakness=hist.length>21?q[2]<mean(hist.slice(-22,-1).map(x=>x[2])):null;
   }
  }
- r.fundamentalResearch=cp145Research(r);return r;
+ r.fundamentalResearch=cp145Research(r);r.priceValuation=priceValuation(r);return r;
 }
 function panel(data,asof=null){const settings=validateSettings(data.settings),d=asof||(settings.snapshotMode==='research'?data.researchAsOf:today());if(!validDate(d))throw Error('Invalid evaluation date');
  return {asOf:d,settings,rows:data.registry.map(u=>evaluate(data,u,d,settings)),modelVersion:VERSION};
@@ -390,7 +404,7 @@ function makeSnapshot(data,u,body,from,to,identity,source='EODHD'){
  const monthly=[...all.values()].sort((a,b)=>a[0].localeCompare(b[0]));
  return {id:'snapshot-'+u.ticker+'-'+new Date().toISOString(),source,retrievedAt:new Date().toISOString(),identity,requestedFrom:from,requestedTo:to,daily,monthly,method:merge?'Older month closes overlap checked against new price vintage':'Fresh provider snapshot only; older vintage kept separately',overlapMonths:overlap.length};
 }
-return {VERSION,CHART_PERIODS,priceHistory,closingRange52w,activeFundamental,makeFundamentalUpdate,positive,mean,validDate,days,today,prevMonths,monthEnd,validateSettings,reviewPrice,netGain,fundamentalResearch,cp145Research,cp145PV,fundamentalPV,requiredGrowth,chooseSnapshot,evaluate,panel,identityMatch,normalizeBars,makeSnapshot};
+return {VERSION,CHART_PERIODS,priceHistory,closingRange52w,activeFundamental,makeFundamentalUpdate,positive,mean,validDate,days,today,prevMonths,monthEnd,validateSettings,reviewPrice,netGain,fundamentalResearch,cp145Research,cp145PV,priceValuation,fundamentalPV,requiredGrowth,chooseSnapshot,evaluate,panel,identityMatch,normalizeBars,makeSnapshot};
 });
 </script><script>/* IndexedDB durable local cache; backup JSON is portable across devices. */
 (function(root,factory){const v=factory(typeof module==='object'&&module.exports?require('./model.js'):root.ETFModel);if(typeof module==='object'&&module.exports)module.exports=v;else root.ETFStorage=v;})(globalThis,function(M){
@@ -762,7 +776,7 @@ const pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%';
 const fmtDate=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—';
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const txt=(id,v)=>$(id).textContent=v;
-const labels={below:'Good value',above:'Expensive',within:'Neutral',ratio:'Ratio only',missing:'Missing evidence'};
+const labels={below:'Good value',above:'Expensive',within:'Neutral',ratio:'Ratio only',missing:'Price unavailable'};
 function toast(v){txt('toast',v);$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
 function message(id,v,error=false){txt(id,v);$(id).classList.toggle('err',error);}
 function openDialog(id){if(!$(id).open)$(id).showModal();}
@@ -771,28 +785,26 @@ async function persist(){try{await database.save(data);return true;}catch(e){toa
 function badge(state){return '<span class="status '+esc(state)+'">'+esc(labels[state]||state)+'</span>';}
 
 
-function displayState(r){return r.fundamentalResearch?.state||'missing';}
+function displayState(r){return r.priceValuation?.state||'missing';}
 function multiple(v){return v==null?'—':Number(v).toFixed(2)+'×';}
 function growth(v){return v==null?'—':(100*v).toFixed(1)+'%';}
 function basisLabel(m){return {pe_trailing:'Trailing P/E',pe_reported:'P/E (period unspecified)',pe_forward:'Forward P/E'}[m]||'P/E';}
 function scenarioCell(r){
- const e=r.fundamentalResearch;
- if(!e||e.pe==null)return '<span class="range-unavailable">No usable P/E</span>';
- const base='<div class="history-quality">'+esc(basisLabel(e.basis)+' '+multiple(e.pe)+' · '+fmtDate(e.date))+'</div>';
- if(e.lo==null)return '<span class="range-unavailable">No valuation band</span>'+base;
- const p=e.pe,lo=e.lo,hi=e.hi,low=Math.min(lo,p)*.68,high=Math.max(hi,p)*1.24;
+ const e=r.priceValuation;
+ if(!e)return '<span class="range-unavailable">Price history unavailable</span>';
+ const p=r.close,lo=e.lo,hi=e.hi,low=Math.min(lo,p)*.68,high=Math.max(hi,p)*1.24;
  const pos=x=>Math.max(0,Math.min(100,(x-low)/(high-low)*100)),l=pos(lo),u=pos(hi),v=pos(p),c=pos(e.central);
- const boundary=(name,x,n,side)=>'<div class="boundary-lane '+side+'" style="--at:'+x+'%"><span class="boundary-label '+(x<30?'align-left':x>70?'align-right':'align-center')+'" title="'+esc(name+': '+multiple(n))+'">'+esc(multiple(n))+'</span><i class="boundary-guide" aria-hidden="true"></i></div>';
- return '<div class="valuation-scale" role="img" aria-label="'+esc('Observed '+multiple(p)+', neutral range '+multiple(lo)+' to '+multiple(hi)+', central '+multiple(e.central)+', '+labels[e.state])+'">'+boundary('Good / neutral boundary',l,lo,'lower')+
- '<div class="track fundamental cp145" aria-hidden="true"><i class="seg good" style="left:0;width:'+l+'%"></i><i class="seg neutral" style="left:'+l+'%;width:'+(u-l)+'%"></i><i class="seg bad" style="left:'+u+'%;width:'+(100-u)+'%"></i><i class="central-marker" title="'+esc('Central model '+multiple(e.central))+'" style="left:'+c+'%"></i><i class="marker" title="'+esc('Observed P/E '+multiple(p))+'" style="left:'+v+'%"></i></div>'+boundary('Neutral / expensive boundary',u,hi,'upper')+'</div>'+base+'<div class="history-quality">Central '+esc(multiple(e.central))+' · '+esc(e.scope)+'</div>';
+ const boundary=(name,x,n,side)=>'<div class="boundary-lane '+side+'" style="--at:'+x+'%"><span class="boundary-label '+(x<30?'align-left':x>70?'align-right':'align-center')+'" title="'+esc(name+': '+euro(n))+'">'+esc(euro(n))+'</span><i class="boundary-guide" aria-hidden="true"></i></div>';
+ return '<div class="valuation-scale" role="img" aria-label="'+esc('Last close '+euro(p)+', estimated neutral price range '+euro(lo)+' to '+euro(hi)+', fair price '+euro(e.central)+', '+labels[e.state])+'">'+boundary('Good / neutral boundary',l,lo,'lower')+
+ '<div class="track fundamental cp145" aria-hidden="true"><i class="seg good" style="left:0;width:'+l+'%"></i><i class="seg neutral" style="left:'+l+'%;width:'+(u-l)+'%"></i><i class="seg bad" style="left:'+u+'%;width:'+(100-u)+'%"></i><i class="central-marker" title="'+esc('Estimated fair price '+euro(e.central))+'" style="left:'+c+'%"></i><i class="marker" title="'+esc('Last close '+euro(p))+'" style="left:'+v+'%"></i></div>'+boundary('Neutral / expensive boundary',u,hi,'upper')+'</div><div class="price-bar-summary"><span>Last <strong>'+euro(p)+'</strong></span><span>Fair <strong>'+euro(e.central)+'</strong></span></div><div class="history-quality">'+(e.approximate?'Approximate anchor · ':'Price anchor · ')+fmtDate(e.anchorDate)+'</div>';
 }
 function legend(){
- $('legend').innerHTML='<div class="legend-item"><i class="cp145-key good"></i><div><strong>Good value</strong><span>Below 90% of central</span></div></div><div class="legend-item"><i class="cp145-key neutral"></i><div><strong>Neutral</strong><span>90–110% of central</span></div></div><div class="legend-item"><i class="cp145-key bad"></i><div><strong>Expensive</strong><span>Above 110% of central</span></div></div><div class="legend-item"><div><strong>Dark marker · observed P/E</strong><span>Blue marker · central estimate</span></div></div>';
+ $('legend').innerHTML='<div class="legend-item"><i class="cp145-key good"></i><div><strong>Good value</strong><span>Below 90% of central</span></div></div><div class="legend-item"><i class="cp145-key neutral"></i><div><strong>Neutral</strong><span>90–110% of central</span></div></div><div class="legend-item"><i class="cp145-key bad"></i><div><strong>Expensive</strong><span>Above 110% of central</span></div></div><div class="legend-item"><div><strong>Dark marker · last close</strong><span>Blue marker · estimated fair price</span></div></div>';
 }
-function order(rows){let sort=$('sort').value;return rows.slice().sort((a,b)=>(sort==='value'?((b.fundamentalResearch?.mos??-Infinity)-(a.fundamentalResearch?.mos??-Infinity)):sort==='category'?(a.fundamentalResearch?.category||'').localeCompare(b.fundamentalResearch?.category||''):0)||a.ticker.localeCompare(b.ticker));}
+function order(rows){let sort=$('sort').value;return rows.slice().sort((a,b)=>(sort==='value'?((b.priceValuation?.mos??-Infinity)-(a.priceValuation?.mos??-Infinity)):sort==='category'?(a.fundamentalResearch?.category||'').localeCompare(b.fundamentalResearch?.category||''):0)||a.ticker.localeCompare(b.ticker));}
 function render(){
  current=M.panel(data);const rows=current.rows;
- const pe=rows.filter(r=>r.fundamentalResearch?.pe!=null).length,band=rows.filter(r=>r.fundamentalResearch?.lo!=null).length;
+ const pe=rows.filter(r=>r.priceValuation!=null).length;
  txt('storageStatus',database.mode==='Memory only'?'Memory only · export backup':'Private shared database'); if(database.mode==='Memory only')$('storageStatus').classList.add('memory-warning');
  txt('asofLabel','PRICE VIEW · '+fmtDate(current.asOf).toUpperCase());
  $('snapshotBanner').innerHTML=data.settings.snapshotMode==='research'?'<div><strong>Research price snapshot</strong><span> Price charts use archived quotes. Fundamentals use the separate CP145 snapshot.</span></div><button id="snapshotToggle" class="text-btn">Use latest data</button>':'<div><strong>Latest-date price view</strong><span> Cached closes older than 7 calendar days are stale. Fundamentals stay frozen at CP145.</span></div><button id="snapshotToggle" class="text-btn">Research snapshot</button>';
@@ -804,10 +816,10 @@ function renderRows(){
  let q=$('search').value.toLowerCase().trim(),value=$('filter').value;
  let rows=current.rows.filter(r=>{let st=displayState(r),text=[r.ticker,r.isin,r.exposure,r.group,r.providerIdentity?.Name,r.ticker==='FLXC'?'FRCH':''].join(' ').toLowerCase();
   if(q&&!text.includes(q))return false;
-  return value==='all'||(value==='covered'?r.fundamentalResearch?.lo!=null:st===value);});
+  return value==='all'||(value==='covered'?r.priceValuation!=null:st===value);});
  rows=order(rows);txt('visibleCount',rows.length+' of '+current.rows.length);txt('footerCount',rows.length+' ETFs shown');
- $('rows').innerHTML=rows.length?rows.map(r=>{let st=displayState(r),e=r.fundamentalResearch,dist=e?.mos,note=r.state==='stale'?'Stale quote · refresh required':r.profitReview?'Separate +5% review due':'';
- return '<tr data-ticker="'+esc(r.ticker)+'" tabindex="0" aria-label="View '+esc(r.ticker)+' details"><td class="namecell"><span class="ticker">'+esc(r.ticker)+'</span><span class="exposure">'+esc(r.exposure)+(r.ticker==='FLXC'?' · FRCH share class':'')+'</span></td><td class="num pricecell"><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></td><td class="history-cell">'+historyCell(r)+'</td><td class="range-cell">'+scenarioCell(r)+'</td><td data-label="Model discount" class="num distancecell '+(dist==null?'nodistance':'')+'"><span class="percent">'+pct(dist)+'</span>'+(dist==null?'':'<div class="history-quality">Vs central fair P/E</div>')+'</td><td class="statuscell">'+badge(st)+'<div class="status-note">'+esc(e?.confidence||'Unavailable')+' confidence</div>'+(note?'<div class="status-note">'+esc(note)+'</div>':'')+'</td><td class="arrowcell"><button class="detail-trigger" aria-label="Details for '+esc(r.ticker)+'"><span class="mobile-detail-label">Details </span>›</button></td></tr>';}).join(''):'<tr><td class="empty" colspan="7">No funds match these filters.</td></tr>';
+ $('rows').innerHTML=rows.length?rows.map(r=>{let st=displayState(r),e=r.fundamentalResearch,dist=r.priceValuation?.central,note=r.state==='stale'?'Stale quote · refresh required':r.profitReview?'Separate +5% review due':'';
+ return '<tr data-ticker="'+esc(r.ticker)+'" tabindex="0" aria-label="View '+esc(r.ticker)+' details"><td class="namecell"><span class="ticker">'+esc(r.ticker)+'</span><span class="exposure">'+esc(r.exposure)+(r.ticker==='FLXC'?' · FRCH share class':'')+'</span></td><td class="num pricecell"><div class="price">'+euro(r.close)+'</div><div class="date">'+(r.quoteDate?fmtDate(r.quoteDate):'No verified close')+'</div></td><td class="history-cell">'+historyCell(r)+'</td><td class="range-cell">'+scenarioCell(r)+'</td><td data-label="Fair price (est.)" class="num distancecell '+(dist==null?'nodistance':'')+'"><span class="percent">'+euro(dist)+'</span>'+(dist==null?'':'<div class="history-quality">Indicative estimate</div>')+'</td><td class="statuscell">'+badge(st)+'<div class="status-note">'+esc(e?.confidence||'Unavailable')+' confidence</div>'+(note?'<div class="status-note">'+esc(note)+'</div>':'')+'</td><td class="arrowcell"><button class="detail-trigger" aria-label="Details for '+esc(r.ticker)+'"><span class="mobile-detail-label">Details </span>›</button></td></tr>';}).join(''):'<tr><td class="empty" colspan="7">No funds match these filters.</td></tr>';
  drawMiniCharts();
 }
 function drawMiniCharts(){for(const c of document.querySelectorAll('canvas[data-history]')){const r=current.rows.find(x=>x.ticker===c.dataset.history);if(r)paintHistory(c,M.priceHistory(r,listPeriod()),true);}}
@@ -864,12 +876,15 @@ function showDetail(t){
  else html+='<p class="data-note">Price history and 52-week range unavailable.</p>';
 
 
- html+='<div class="detail-section"><h3>CP145 fundamental valuation</h3><p class="detail-note">Best-effort research estimate · frozen 23 December 2026. No certified EUR fair value or trade signal.</p><div class="range-detail">'+scenarioCell(r)+'</div>';
+ html+='<div class="detail-section"><h3>CP145 fundamental valuation</h3><p class="detail-note">Estimated euro range · based on frozen 23 December 2026 fundamentals and a dated listing quote. Not a trade signal.</p><div class="range-detail">'+scenarioCell(r)+'</div>';
+ if(r.priceValuation){const p=r.priceValuation;html+=detailGrid([['Good value below',euro(p.lo)],['Estimated fair price',euro(p.central)],['Expensive above',euro(p.hi)],['Last close',euro(r.close)],['Price anchor',fmtDate(p.anchorDate)+' · '+euro(p.anchorPrice)],['Model discount',pct(p.mos)]]);}
  if(e){
+  html+='<details><summary>Model calculations and evidence</summary>';
   html+=detailGrid([['Economic category',e.category],['P/E observation',multiple(e.pe)],['Central fair P/E',multiple(e.central)],['Neutral range',multiple(e.lo)+' – '+multiple(e.hi)],['Model discount',pct(e.mos)],['Stress range',multiple(e.stressLow)+' – '+multiple(e.stressHigh)],['Growth scenario',growth(e.growth1)],['Category growth',growth(e.growth_prior)],['Discount rate',growth(e.discount_rate)],['Initial payout proxy',growth(e.payout)],['Mature growth',growth(e.terminal_growth)],['Mature ROE proxy',growth(e.terminal_roe)],['Confidence',e.confidence]]);
   html+='<p class="data-note">'+esc(basisLabel(e.basis))+' · '+fmtDate(e.date)+' · '+esc(e.scope)+'<br>'+esc(e.ratioNote)+'<br>Growth: '+esc(e.growthSource)+'<br>Profitability: '+esc(e.profitabilitySource)+'<br>Country risk: '+esc(e.countrySource)+'</p>';
+  html+='</details>';
  }else html+='<p class="detail-note">No matched model identity.</p>';
- if(ratio)html+='<p class="data-note">Stored ratio context · P/E '+esc(ratio.pe??'unavailable')+' · '+esc(ratio.scope)+' · '+fmtDate(ratio.date)+(ratio.fresh?'':' · Stale/future snapshot')+'<br>'+esc(ratio.notes||'')+'<br>'+esc(ratio.source||'')+'</p>';
+ if(ratio)html+='<details><summary>Stored ratio context</summary><p class="data-note">Stored ratio context · P/E '+esc(ratio.pe??'unavailable')+' · '+esc(ratio.scope)+' · '+fmtDate(ratio.date)+(ratio.fresh?'':' · Stale/future snapshot')+'<br>'+esc(ratio.notes||'')+'<br>'+esc(ratio.source||'')+'</p></details>';
  if(data.fundamentals[t]&&r.snapshot){
   html+='<details class="fund-update"><summary>Update trailing P/E snapshot</summary><p class="detail-note">Store a matched ratio for future research. This private input does not recalculate the frozen CP145 evidence or valuation band.</p><form id="fundForm"><div class="grid2"><label class="field">Price anchor date<input id="fundAnchor" type="date" value="'+esc(r.quoteDate)+'" required></label><label class="field">Ratio observation date<input id="fundDate" type="date" value="'+esc(r.quoteDate)+'" required></label></div><label class="field">Trailing P/E<input id="fundPE" type="number" step="any" min="0.01" max="1000" required placeholder="Matched trailing ratio"></label><label class="field">Source URL or reference<input id="fundSource" type="text" maxlength="600" required placeholder="Issuer / exact benchmark source"></label><label class="check"><input id="fundConfirm" type="checkbox" required> I verified the same listing or benchmark and trailing ratio definition.</label><button class="btn primary" type="submit">Save ratio record</button><div class="form-msg" id="fundMsg" role="status"></div></form></details>';
  }
@@ -898,8 +913,8 @@ async function download(name,text,type='text/plain'){
  }catch(e){toast('Export failed. Try another location.');}
 }
 function exportPanel(){
- const cols=['ticker','isin','exposure','quote_date','close_eur','observed_pe','pe_definition','ratio_date','scope','fair_pe','neutral_low','neutral_high','stress_low','stress_high','model_discount_decimal','classification','confidence','growth_scenario','discount_rate','snapshot'];
- const rows=order(current.rows).map(r=>{const e=r.fundamentalResearch;return [r.ticker,r.isin,r.exposure,r.quoteDate,r.close,e?.pe,e?.basis,e?.date,e?.scope,e?.central,e?.lo,e?.hi,e?.stressLow,e?.stressHigh,e?.mos,labels[displayState(r)],e?.confidence,e?.growth1,e?.discount_rate,'2026-12-23'];});
+ const cols=['ticker','isin','exposure','quote_date','close_eur','estimated_fair_eur','good_value_below_eur','expensive_above_eur','price_anchor_date','approximate_anchor','observed_pe','pe_definition','ratio_date','scope','fair_pe','neutral_low','neutral_high','stress_low','stress_high','model_discount_decimal','classification','confidence','growth_scenario','discount_rate','snapshot'];
+ const rows=order(current.rows).map(r=>{const e=r.fundamentalResearch;return [r.ticker,r.isin,r.exposure,r.quoteDate,r.close,r.priceValuation?.central,r.priceValuation?.lo,r.priceValuation?.hi,r.priceValuation?.anchorDate,r.priceValuation?.approximate,e?.pe,e?.basis,e?.date,e?.scope,e?.central,e?.lo,e?.hi,e?.stressLow,e?.stressHigh,r.priceValuation?.mos,labels[displayState(r)],e?.confidence,e?.growth1,e?.discount_rate,'2026-12-23'];});
  const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';download('ETF-Fundamental-CP145-'+current.asOf+'.csv',[cols,...rows].map(a=>a.map(cell).join(',')).join('\r\n'),'text/csv');
 }
 function updateImportIdentity(){let u=data.registry.find(x=>x.ticker===$('importTicker').value);txt('importIdentity',u?u.isin+' · '+u.venue+' · '+u.currency:'');}
