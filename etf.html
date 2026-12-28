@@ -190,9 +190,9 @@
 <hr><h3 id="importHeading">Manual price import</h3><p class="small">Import authorized daily CSV files. Use adjusted closes and EUR trading prices from the exact Xetra listing. One file can contain multiple ETFs.</p><label class="field">Single ETF (when CSV has no identity columns)<select id="importTicker"></select></label><div class="small" id="importIdentity"></div><details class="fund-update"><summary>CSV formats</summary><p class="small">Single ETF: date,close,adjusted_close<br>Multiple ETFs: ticker,isin,venue,currency,date,close,adjusted_close<br>Use ISO dates (YYYY-MM-DD) and decimal points. No monthly, NAV, USD or GBP series.</p><button class="btn outline" id="importTemplate" type="button">Export CSV template header</button></details><div class="btn-row"><label class="btn outline file-btn">Choose CSV<input type="file" id="priceImport" accept=".csv,text/csv"></label></div><div id="importPreview" class="import-preview" aria-live="polite"></div><label class="check"><input id="importConfirm" type="checkbox" disabled> I confirm the listed identities, source and adjusted closes are correct and authorized for personal use.</label><button class="btn primary" id="commitImport" disabled>Save validated prices</button><div class="form-msg" id="importMsg" role="status"></div>
 </div></dialog>
 <dialog id="refreshDialog" class="dialog"><div class="dialog-header"><div><h2>Refresh price history</h2><p>Manual EODHD update. No AI or background requests.</p></div><button class="icon-btn" data-close="refreshDialog" id="refreshClose" aria-label="Close refresh">×</button></div><div class="dialog-body">
-<div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Compatible older daily data is retained when overlap checks pass. Bulk selection skips ETFs already attempted today and unmatched directory entries. You can still select them manually. Other devices may have used part of the allowance.</p></div>
+<div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Compatible older daily data is retained when overlap checks pass. Select all includes all eligible ETFs, prioritizing missing and oldest histories, up to today’s remaining allowance. Bulk selection skips ETFs already attempted today and unmatched directory entries. You can still select them manually. Other devices may have used part of the allowance.</p></div>
 <p class="small">Uses your private server-side EODHD credential automatically. No API key entry is needed.</p>
-<div class="btn-row select-actions"><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
+<div class="btn-row select-actions"><button class="btn outline small-btn" id="selectAll" title="Select all eligible ETFs up to today’s remaining request allowance">Select all</button><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
 <div class="coverage-actions"><p id="refreshCoverage" class="small"></p><button class="btn outline small-btn" id="coverageExport">Export coverage CSV</button></div><form id="refreshSearchForm" role="search" autocomplete="off"><label class="field">Find ETFs<input id="refreshSearch" name="etf_refresh_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ticker or exposure"></label></form><div class="select-list" id="refreshList"></div>
 <div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Website refresh uses the private Supabase relay. If it is unavailable, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
 </div></dialog>
@@ -538,7 +538,7 @@ function parseCSV(text){const rows=csvRows(text);if(rows.length>4000)throw Error
 function lastDate(data,t){return M.chooseSnapshot(data,t,'latest')?.daily.at(-1)?.[0]||null;}
 function refreshQueue(data,kind,now=M.today()){
  return data.registry.map(u=>({u,last:lastDate(data,u.ticker)}))
- .filter(x=>kind==='pending'?!x.last:kind==='covered'?!!x.last:!x.last||M.days(now,x.last)>1)
+ .filter(x=>kind==='all'?true:kind==='pending'?!x.last:kind==='covered'?!!x.last:!x.last||M.days(now,x.last)>1)
  .sort((a,b)=>(a.last||'').localeCompare(b.last||'')||a.u.ticker.localeCompare(b.u.ticker))
  .map(x=>x.u.ticker);
 }
@@ -917,7 +917,7 @@ function remaining(){let day=R.todayUTC(),n=data.attempts[day]||0,dir=data.direc
 function refreshList(){
  const n=data.attempts[R.todayUTC()]||0;txt('quotaText',n+' / '+R.CAP+' shared app attempts today');txt('selectCount',selected.size+' selected · '+remaining()+' price requests available');
  $('runRefresh').disabled=busy||!selected.size||selected.size>remaining();$('refreshClose').disabled=busy;$('refreshImport').disabled=busy;
- for(const id of ['selectDue','selectPending','selectCovered','selectNone'])$(id).disabled=busy;
+ for(const id of ['selectAll','selectDue','selectPending','selectCovered','selectNone'])$(id).disabled=busy;
  const pending=R.refreshQueue(data,'pending').length,due=R.refreshQueue(data,'due').length;
  txt('refreshCoverage',pending+' missing histories · '+(due-pending)+' cached closes older than yesterday · '+(data.registry.length-due)+' recent');
  const q=$('refreshSearch').value.toLowerCase().trim(),registry=new Map(data.registry.map(u=>[u.ticker,u]));
@@ -1023,7 +1023,7 @@ $('coverageExport').onclick=()=>{
  const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';download('ETF-Data-Coverage-'+M.today()+'.csv',[cols,...rows].map(a=>a.map(cell).join(',')).join('\r\n'),'text/csv');
 };
 $('refreshSearch').oninput=refreshList;
-$('selectDue').onclick=()=>chooseBulk('due');$('selectPending').onclick=()=>chooseBulk('pending');$('selectCovered').onclick=()=>chooseBulk('covered');$('selectNone').onclick=()=>{selected.clear();refreshList();};
+$('selectAll').onclick=()=>{chooseBulk('all');const eligible=R.refreshQueue(data,'all').filter(t=>R.queueEligible(data,t)).length;message('refreshMsg',selected.size+' of '+eligible+' eligible ETFs selected (daily allowance applied; missing and oldest histories first).');};$('selectDue').onclick=()=>chooseBulk('due');$('selectPending').onclick=()=>chooseBulk('pending');$('selectCovered').onclick=()=>chooseBulk('covered');$('selectNone').onclick=()=>{selected.clear();refreshList();};
 $('refreshList').onchange=e=>{let t=e.target.dataset.refresh;if(!t)return;e.target.checked?selected.add(t):selected.delete(t);refreshList();};
 $('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 $('runRefresh').onclick=async()=>{
