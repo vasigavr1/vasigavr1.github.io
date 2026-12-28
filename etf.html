@@ -191,7 +191,7 @@
 </div></dialog>
 <dialog id="refreshDialog" class="dialog"><div class="dialog-header"><div><h2>Refresh price history</h2><p>Manual EODHD update. No AI or background requests.</p></div><button class="icon-btn" data-close="refreshDialog" id="refreshClose" aria-label="Close refresh">×</button></div><div class="dialog-body">
 <div class="notice mini"><strong id="quotaText"></strong><p>Free plan: 20 provider calls per day; this app caps its own attempts at 18, including the listing-directory request. Refresh requests cover the previous year through yesterday to avoid incomplete current-session data. Compatible older daily data is retained when overlap checks pass. Bulk selection skips ETFs already attempted today and unmatched directory entries. You can still select them manually. Other devices may have used part of the allowance.</p></div>
-<form id="apiKeyForm" autocomplete="off"><label class="field">EODHD API key<input id="apiKey" name="eodhd_api_token" type="password" autocomplete="new-password" placeholder="Enter your key for this refresh"></label></form><p class="small">The key is never saved or exported by the app. It is sent through the authenticated Supabase relay to EODHD for the requests you choose.</p>
+<p class="small">Uses your private server-side EODHD credential automatically. No API key entry is needed.</p>
 <div class="btn-row select-actions"><button class="btn outline small-btn" id="selectDue">Select due</button><button class="btn outline small-btn" id="selectPending">Select pending</button><button class="btn outline small-btn" id="selectCovered">Oldest cached</button><button class="btn outline small-btn" id="selectNone">Clear</button></div>
 <div class="coverage-actions"><p id="refreshCoverage" class="small"></p><button class="btn outline small-btn" id="coverageExport">Export coverage CSV</button></div><form id="refreshSearchForm" role="search" autocomplete="off"><label class="field">Find ETFs<input id="refreshSearch" name="etf_refresh_query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ticker or exposure"></label></form><div class="select-list" id="refreshList"></div>
 <div class="refresh-footer"><span id="selectCount"></span><button class="btn primary" id="runRefresh">Refresh selected</button></div><div id="refreshMsg" class="form-msg" role="status"></div><ul id="refreshResults" class="results-list"></ul><p class="small">Website refresh uses the private Supabase relay. If it is unavailable, import authorized CSV in Settings. Successful changes are saved in the shared database.</p><button class="btn outline" id="refreshImport">Import CSV instead</button>
@@ -210,7 +210,7 @@
 <h3>What drives value?</h3><p>CP149 uses the same reported per-share earnings from Stock Analysis, collected 22–23 December 2026. The standard earnings blend is 40% latest annual or trailing result and 30% each for the preceding two fiscal years. For Micron, Samsung Electronics, SK hynix, Macronix, Winbond and Nanya we use 25% / 37.5% / 37.5% instead. Periods can overlap. Historical positive median earnings multiples (at least two observations, bounded at 6–35) and six Korean issuer exceptions are retained. For selected banks and commodity producers, we retain 50% of the original company valuation gap to market, in either direction. These are judgment-based sensitivity assumptions, not empirically calibrated forecasts; diversified issuers are whole-company proxies.</p>
 <h3>Coverage and ranking</h3><p>We screen up to 15 leading positions. Historical weights and issuer proxies can differ from current holdings. LYXI and LTUR use MSCI index constituents. Unusable histories, extreme estimates and unsampled positions retain market value, pulling partial estimates toward the reference price. Below 10% coverage bars are illustrative and sorted last. Other funds are ranked by discount to estimated fair price.</p><p>We apply weighted company valuation changes to the Xetra close on 22 December 2026 (Stock Analysis). The marker uses that close or a newer cached close. Charts and purchase reviews use your separate saved history. The grey zone extends 10% either side of fair value.</p>
 <h3>Purchase review</h3><p>The separate optional +5% net gain review uses your existing purchase basis and fee setting. It does not depend on the economic valuation and does not place orders.</p>
-<h3>Data and privacy</h3><p>19 overlap-checked histories at research freeze; additional ETFs may await data. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. No API credentials are stored in the shared database. Price data is for personal research. Current tax eligibility is not determined here.</p>
+<h3>Data and privacy</h3><p>19 overlap-checked histories at research freeze; additional ETFs may await data. FRCH is the London GBP/GBX listing of FLXC; no duplicate exposure or automatic currency conversion. Data and settings are stored in your private authenticated Supabase account. EODHD requests are user-initiated. The EODHD credential is stored only as a private server-side secret, not in the shared database or browser. Price data is for personal research. Current tax eligibility is not determined here.</p>
 </div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -490,7 +490,7 @@ async function get(path,params,key){
  }catch(e){if(String(e.message).startsWith('Provider request failed'))throw e;throw Error('Provider request unavailable (network, CORS or invalid response). Use manual CSV import.');}
 }
 async function refresh(data,tickers,key,save,progress=()=>{},transport=get,now=M.today()){
- if(!/^[A-Za-z0-9._-]{8,128}$/.test(key.trim()))throw Error('Enter a valid EODHD API key');
+ if(transport===get&&!/^[A-Za-z0-9._-]{8,128}$/.test(key.trim()))throw Error('Enter a valid EODHD API key');
  const day=todayUTC(),selected=[...new Set(tickers)],reg=new Map(data.registry.map(u=>[u.ticker,u]));
  if(!selected.length||selected.some(t=>!reg.has(t)))throw Error('Choose at least one ETF');
  let spent=data.attempts[day]||0,needDirectory=data.directory?.day!==day;
@@ -662,13 +662,13 @@ function client(fetcher=globalThis.fetch,clock=()=>Date.now()){
    revision=target;return revision;
   }catch(e){locked=true;throw e;}finally{writing=false;}
  }
- async function provider(path,params,key){
+ async function provider(path,params){
   let r;
-  try{r=await db('/functions/v1/etf-refresh',{method:'POST',body:{path,params,key}});}
+  try{r=await db('/functions/v1/etf-refresh',{method:'POST',body:{path,params}});}
   catch(e){
    if(e.status===404)throw Error('Refresh relay not deployed. Deploy etf-refresh in Supabase first.');
    if(e.status===403)throw Error('Refresh relay access denied (check owner configuration).');
-   if(e.status===503)throw Error('Refresh relay unavailable (check owner configuration).');
+   if(e.status===503)throw Error('Refresh relay unavailable (check owner and EODHD secret configuration).');
    throw Error('Refresh relay network or authentication failure. Check deployment and sign in again.');
   }
   if(r?.ok===true&&Array.isArray(r.data))return r.data;
@@ -753,7 +753,7 @@ async function open(){
    catch(e){status('Not saved · reload shared data');throw e;}
   },
   restore:(input,current)=>S.restoreBackup(input,seed,current),
-  provider:(path,params,key)=>c.provider(path,params,key),
+  provider:(path,params)=>c.provider(path,params),
   researchCatalog:()=>c.researchCatalog(),researchRecords:(...args)=>c.researchRecords(...args),
   async reload(){try{const r=await c.load();if(!r)throw Error('Shared database is empty.');const d=reloadState(r);status('Shared data loaded');return d;}catch(e){status('Reload failed');throw e;}},
   async logout(){await c.signOut();location.reload();}
@@ -929,12 +929,11 @@ function refreshList(){
   return '<label><input type="checkbox" data-refresh="'+esc(u.ticker)+'" '+(selected.has(u.ticker)?'checked':'')+(busy?' disabled':'')+'><span class="refresh-name"><strong>'+esc(u.ticker)+'</strong><small>'+esc(u.exposure)+'</small></span><span class="refresh-date"><b>'+status+'</b>'+esc(last?fmtDate(last):'No history')+(snap?' · '+snap.daily.length+' closes':'')+esc(attempt)+'</span></label>';
  }).join('')||'<p class="small">No matching ETFs.</p>';
 }
-function showRefresh(items=[]){selected=new Set(items);$('apiKey').value='';$('refreshSearch').value='';message('refreshMsg','');$('refreshResults').innerHTML='';refreshList();openDialog('refreshDialog');}
+function showRefresh(items=[]){selected=new Set(items);$('refreshSearch').value='';message('refreshMsg','');$('refreshResults').innerHTML='';refreshList();openDialog('refreshDialog');}
 function chooseBulk(kind){selected=new Set(R.refreshQueue(data,kind).filter(t=>R.queueEligible(data,t)).slice(0,remaining()));refreshList();}
 
-// Separate search and API-token forms so password managers cannot associate
-// either filter with the password/token input. These forms never submit.
-for(const id of ['etfSearchForm','refreshSearchForm','apiKeyForm'])$(id).onsubmit=e=>e.preventDefault();
+// Search forms never submit.
+for(const id of ['etfSearchForm','refreshSearchForm'])$(id).onsubmit=e=>e.preventDefault();
 $('search').value=''; // discard any autofill performed while the login gate was visible
 $('search').oninput=renderRows;$('filter').onchange=renderRows;$('sort').onchange=renderRows;$('historyPeriod').onchange=renderRows;
 $('rows').onclick=e=>{let r=e.target.closest('tr[data-ticker]');if(r){detailPeriod=listPeriod();showDetail(r.dataset.ticker);}};
@@ -1026,14 +1025,14 @@ $('coverageExport').onclick=()=>{
 $('refreshSearch').oninput=refreshList;
 $('selectDue').onclick=()=>chooseBulk('due');$('selectPending').onclick=()=>chooseBulk('pending');$('selectCovered').onclick=()=>chooseBulk('covered');$('selectNone').onclick=()=>{selected.clear();refreshList();};
 $('refreshList').onchange=e=>{let t=e.target.dataset.refresh;if(!t)return;e.target.checked?selected.add(t):selected.delete(t);refreshList();};
-$('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('refreshDialog').addEventListener('close',()=>{$('apiKey').value='';});
+$('refreshDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 $('runRefresh').onclick=async()=>{
- if(busy)return;if(database.mode==='Memory only'){message('refreshMsg','Persistent storage is unavailable. Use the native app or another browser profile.',true);return;}let key=$('apiKey').value;busy=true;refreshList();message('refreshMsg','Preparing refresh…');$('refreshResults').innerHTML='';
- try{let results=await R.refresh(data,[...selected],key,async d=>database.save(d),v=>message('refreshMsg',v),database.provider);
+ if(busy)return;if(database.mode==='Memory only'){message('refreshMsg','Persistent storage is unavailable. Use the native app or another browser profile.',true);return;}busy=true;refreshList();message('refreshMsg','Preparing refresh…');$('refreshResults').innerHTML='';
+ try{let results=await R.refresh(data,[...selected],'',async d=>database.save(d),v=>message('refreshMsg',v),database.provider);
  $('refreshResults').innerHTML=results.map(r=>'<li>'+esc(r.ticker)+' · '+esc(r.message)+'</li>').join('');
  const notRun=selected.size-results.length;message('refreshMsg',results.filter(x=>x.ok).length+' histories saved · '+results.filter(x=>!x.ok).length+' skipped/failed · '+notRun+' not attempted. No automatic retry.');render();
  }catch(e){message('refreshMsg',String(e.message).replace(/https?:\/\/\S+/g,'[provider URL]'),true);}
- finally{key='';$('apiKey').value='';busy=false;selected.clear();refreshList();}
+ finally{busy=false;selected.clear();refreshList();}
 };
 $('cloudReload').onclick=async()=>{if(busy)return toast('Wait until data refresh finishes.');if(!confirm('Reload the latest shared data? Unsaved edits in this tab will be discarded.'))return;try{data=await database.reload();render();toast('Latest shared data loaded');}catch(e){toast(e.message);}};
 $('cloudLogout').onclick=async()=>{if(busy)return toast('Wait until data refresh finishes.');await database.logout();};
